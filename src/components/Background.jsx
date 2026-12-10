@@ -111,7 +111,7 @@ function drawSprite(ctx, sprite, x, y, flip, alpha, blink) {
 }
 
 // The padlock constellation, in its own units (scaled when drawn). The body
-// is a box with a star for the keyhole, and the shackle is open, like the logo.
+// is a box with a star for the keyhole; the shackle is closed.
 const LOCK_BODY = [
   [0, 10],
   [12, 10],
@@ -137,14 +137,11 @@ function dottedLine(ctx, ax, ay, bx, by) {
 function drawLock(ctx, lock, t) {
   const { x, y, s } = lock
   const P = ([px, py]) => [x + px * s, y + py * s]
-  // the shackle sits lifted and tilted, open like the logo's padlock
-  const shackle = LOCK_SHACKLE.map(([px, py], i) => P([px + (i >= 3 ? 1.5 : 0), py - 3]))
+  const shackle = LOCK_SHACKLE.map(P)
   ctx.fillStyle = rgba(C.steel, 0.55)
   const body = LOCK_BODY.map(P)
   body.forEach((a, i) => dottedLine(ctx, ...a, ...body[(i + 1) % body.length]))
   for (let i = 0; i < shackle.length - 1; i += 1) dottedLine(ctx, ...shackle[i], ...shackle[i + 1])
-  // the left leg stays in the body
-  dottedLine(ctx, ...P(LOCK_SHACKLE[0]), ...shackle[0])
   // the stars themselves, twinkling
   const stars = [...body, P(LOCK_KEYHOLE), ...shackle.slice(1, 4)]
   stars.forEach(([sx, sy], i) => {

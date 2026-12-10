@@ -25,7 +25,7 @@ Hail Mary as a small rocket that flies in now and then and is bent, slung round
 or swallowed by Gargantua's gravity. All of it is original pixel art.
 
 The space scene carries a few security nods. The padlock from the logo hides
-in the stars as a constellation (top left), open like the logo's. Gargantua doubles as a blackhole route, the real defence that silently
+in the stars as a constellation (top left), locked shut. Gargantua doubles as a blackhole route, the real defence that silently
 drops unwanted traffic: hovering it shows `0.0.0.0/0 → null0`, and a rocket
 that falls in is reported as dropped. The rocket is a payload you can steer:
 grab it, pull back like a slingshot and let go to send it off on a new course. The mouse
