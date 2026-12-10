@@ -1,0 +1,7 @@
+TODO before the site goes live
+
+- finish the Natas 18 writeup
+- ask someone to proofread the CV
+- remember that robots.txt is a request, not a lock
+
+Flag 2 of 5: AT{r0b0ts_4r3_n0t_4cc3ss_c0ntr0l}

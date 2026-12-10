@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import EntryLogo from '../components/EntryLogo.jsx'
 import cvUrl from '../generated/cv/alexandre-teixeira-cv.pdf?url'
-import twoPageCvUrl from '../generated/cv/alexandre-teixeira-two-page-cv.pdf?url'
+import onePageCvUrl from '../generated/cv/alexandre-teixeira-one-page-cv.pdf?url'
 import extendedCvUrl from '../generated/cv/alexandre-teixeira-extended-cv.pdf?url'
 import { profile, projects, experience, universityProjects, writeups, education, skills } from '../data.js'
 import './CV.css'
@@ -397,12 +397,12 @@ export default function CV() {
           </a>
           <a
             className="bracket"
-            href={twoPageCvUrl}
-            download="Alexandre-Teixeira-Two-Page-CV.pdf"
-            onClick={(event) => downloadPdf(event, twoPageCvUrl, 'Alexandre-Teixeira-Two-Page-CV.pdf')}
+            href={onePageCvUrl}
+            download="Alexandre-Teixeira-One-Page-CV.pdf"
+            onClick={(event) => downloadPdf(event, onePageCvUrl, 'Alexandre-Teixeira-One-Page-CV.pdf')}
             aria-disabled={Boolean(downloading)}
           >
-            Download 2-page CV <span className="cv-page__download-format">PDF</span>
+            Download 1-page CV <span className="cv-page__download-format">PDF</span>
           </a>
           <a
             className="bracket"

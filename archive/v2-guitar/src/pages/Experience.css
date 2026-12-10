@@ -1,0 +1,31 @@
+.experience {
+  padding-top: 48px;
+}
+
+.job__main {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+
+.job__points {
+  margin: 12px 0 4px;
+  padding-left: 1.1em;
+  max-width: 68ch;
+  color: var(--ink-soft);
+}
+
+.job__points li + li {
+  margin-top: 6px;
+}
+
+.job__points li::marker {
+  color: var(--accent-deep);
+}
+
+.experience__hint {
+  margin-top: 16px;
+}
+
+.experience__next {
+  color: var(--accent);
+}

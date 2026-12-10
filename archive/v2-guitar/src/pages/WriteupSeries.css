@@ -1,0 +1,98 @@
+/* Sticky level index on the left, the writeups on the right */
+.report {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+  margin-top: 48px;
+}
+
+.report__index {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  font-size: 0.9em;
+}
+
+.report__index ol {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  border-left: 1px solid var(--rule);
+}
+
+.report__index a {
+  display: block;
+  padding: 3px 0 3px 14px;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.report__index a:hover {
+  color: var(--accent);
+}
+
+
+
+.report__body {
+  max-width: 78ch;
+}
+
+.report__body hr {
+  margin: 64px 0;
+}
+
+@media (max-width: 900px) {
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .report__index {
+    position: static;
+    max-height: none;
+    margin-bottom: 2em;
+  }
+}
+
+.level {
+  scroll-margin-top: 24px;
+}
+
+.level h2 {
+  margin-top: 0;
+}
+
+.level h3 {
+  margin-top: 1.6em;
+  margin-bottom: 0.4em;
+}
+
+.level ul.contains-task-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.level__image {
+  display: block;
+  margin: 0.5em 0 0.3em;
+  cursor: zoom-in;
+}
+
+.level__image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.level__caption {
+  font-style: italic;
+  color: var(--ink-faint);
+}
+
+.level__owasp {
+  margin-top: 1.6em;
+  color: var(--accent);
+}

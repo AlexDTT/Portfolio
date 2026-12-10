@@ -1,0 +1,294 @@
+@import '@fontsource/unifrakturmaguntia/400.css';
+@import '@fontsource/im-fell-english/400.css';
+@import '@fontsource/im-fell-english/400-italic.css';
+@import '@fontsource/eb-garamond/400.css';
+@import '@fontsource/eb-garamond/400-italic.css';
+@import '@fontsource/eb-garamond/500.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
+:root {
+  --bg: #0f0d0c;
+  --bg-2: #181513;
+  --ink: #ece5d6;
+  --ink-soft: #b5ab98;
+  --ink-faint: #8c8373;
+  --rule: #3a2f2a;
+  --accent: #e0483a;
+  --accent-deep: #a52a1f;
+
+  /* the guitar */
+  --wood: #2a1c16;
+  --fret: #9b958a;
+  --wound: #b8996a;
+  --plain: #dcd7cd;
+  --pearl: #e8e1d0;
+
+  /* used by the gallery and video styles */
+  --panel: var(--bg-2);
+
+  --gothic: 'UnifrakturMaguntia', serif;
+  --display: 'IM Fell English', Georgia, serif;
+  --text: 'EB Garamond', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 19px;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: var(--accent-deep);
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(46px, 6vw, 72px);
+}
+
+h2 {
+  font-size: 40px;
+}
+
+h3 {
+  font-size: 24px;
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1em;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.78em;
+}
+
+code {
+  padding: 0.1em 0.35em;
+  background: var(--bg-2);
+  color: var(--ink);
+}
+
+pre {
+  overflow-x: auto;
+  padding: 14px 16px;
+  background: var(--bg-2);
+  border-left: 2px solid var(--accent-deep);
+  line-height: 1.5;
+}
+
+pre code {
+  padding: 0;
+  font-size: inherit;
+  background: none;
+}
+
+hr {
+  border: none;
+  border-top: 1px dotted var(--rule);
+  margin: 2.5em 0;
+}
+
+blockquote {
+  margin: 0 0 1em;
+  padding-left: 1em;
+  border-left: 2px solid var(--rule);
+  color: var(--ink-soft);
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.9em;
+  margin: 0 0 1em;
+  display: block;
+  overflow-x: auto;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 4px 16px 4px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+
+/* The page frame */
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 56px);
+}
+
+/* Italic grey line under a title */
+.sub {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+/* Bracketed flag hints, scattered around the site */
+.hint {
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-faint);
+}
+
+/* Small note above a page title, e.g. "the low E string" */
+.eyebrow {
+  margin: 0 0 10px;
+  font-style: italic;
+  color: var(--accent);
+}
+
+.page-head {
+  padding: 40px 0 8px;
+  max-width: 680px;
+}
+
+.page-head p {
+  margin-top: 14px;
+  color: var(--ink-soft);
+}
+
+.section {
+  padding-top: 96px;
+}
+
+/* Rows with a title on the left and a small note on the right */
+.rows {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+.rows > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 16px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.rows .row-title {
+  margin: 0;
+  font-size: 21px;
+}
+
+.rows .row-title a {
+  text-decoration: none;
+}
+
+.rows .row-sub {
+  margin: 0;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.rows .row-meta {
+  padding-top: 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 10px 20px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 18px;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--accent-deep);
+}
+
+.btn:hover {
+  color: var(--bg);
+  background: #fff8ea;
+}
+
+/* Text only screen readers see */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 17px;
+  }
+
+  h2 {
+    font-size: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

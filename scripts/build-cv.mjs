@@ -60,8 +60,9 @@ async function compiler() {
 }
 
 const versions = [
-  ['short', 'alexandre-teixeira-cv.pdf'],
-  ['two-page', 'alexandre-teixeira-two-page-cv.pdf'],
+  // The two-page CV is the main one.
+  ['two-page', 'alexandre-teixeira-cv.pdf'],
+  ['short', 'alexandre-teixeira-one-page-cv.pdf'],
   ['extended', 'alexandre-teixeira-extended-cv.pdf'],
 ]
 
@@ -87,7 +88,7 @@ async function build() {
     for (const [, filename] of versions) {
       await copyFile(path.join(staging, filename), path.join(output, filename))
     }
-    console.log('Generated CV, Two-page CV and Extended CV in src/generated/cv/.')
+    console.log('Generated CV, One-page CV and Extended CV in src/generated/cv/.')
   } finally {
     await rm(staging, { recursive: true, force: true })
   }

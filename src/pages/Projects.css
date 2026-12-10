@@ -1,21 +1,150 @@
-.projects-page {
-  padding: 48px 0 0;
+/* Cards for the projects that have screenshots or a video */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 24px;
 }
 
-.projects-page__title {
-  font-size: clamp(1.7rem, 5vw, 2.1rem);
+.shot {
+  display: block;
+  width: 100%;
+  text-align: left;
 }
 
-.projects-page__lead {
-  margin-top: 14px;
+.shot__frame {
+  position: relative;
+  display: block;
+  border: 1px solid var(--rule);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.shot__frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}
+
+.shot:hover .shot__frame,
+.shot.is-open .shot__frame {
+  border-color: var(--accent-deep);
+  box-shadow: 5px 5px 0 0 var(--accent-deep);
+}
+
+.shot__play {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: #fff;
+  background: var(--accent-deep);
+}
+
+.shot__title {
+  display: block;
+  margin-top: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.shot:hover .shot__title,
+.shot.is-open .shot__title {
+  color: var(--accent);
+}
+
+.shot:hover .glitch::before,
+.shot:hover .glitch::after {
+  animation: glitch-shift 0.3s steps(2) 1 forwards;
+}
+
+.shot__where {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+/* The opened project, spanning the whole row under its card */
+.panel {
+  grid-column: 1 / -1;
+  padding: 22px 24px 8px;
+  border: 1px solid var(--accent-deep);
+  background: var(--panel);
+}
+
+.panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.panel__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.panel__close {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+.panel__close:hover {
+  color: var(--accent);
+}
+
+.panel__body {
+  max-width: 78ch;
   color: var(--ink-soft);
-  max-width: 52ch;
+  font-size: 0.94em;
 }
 
-.project-list {
-  margin-top: 32px;
+.panel__body > * {
+  margin-bottom: 14px;
 }
 
-.projects-section {
-  padding-top: 48px;
+.panel__body .project__lead {
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .shots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .shots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.project summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.project summary::-webkit-details-marker {
+  display: none;
+}
+
+.project summary:hover .list__title,
+.project details[open] .list__title {
+  color: var(--accent);
+}
+
+.project__body {
+  padding-top: 4px;
+}
+
+.project__lead {
+  color: var(--ink);
+}
+
+.project__body > * {
+  margin-bottom: 12px;
 }

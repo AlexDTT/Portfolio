@@ -4,9 +4,10 @@ import { profile } from '../data.js'
 
 const ROUTE_KEYS = {
   h: '/',
+  x: '/experience',
   p: '/projects',
   w: '/writeups',
-  c: '/cv',
+  b: '/blog',
 }
 
 const LINK_KEYS = {

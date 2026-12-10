@@ -1,102 +1,66 @@
-.home-hero {
-  padding: 48px 0 8px;
-}
-
-.home-hero__title {
-  font-size: clamp(1.7rem, 5vw, 2.1rem);
-  line-height: 1.2;
-}
-
-.home-hero__intro {
-  margin-top: 18px;
+.me {
+  margin-top: 64px;
+  text-align: center;
   color: var(--ink-soft);
-  font-size: 1rem;
-  line-height: 1.6;
-  max-width: 56ch;
 }
 
-.home-section {
-  padding: 52px 0 0;
+.me p {
+  margin: 0 0 4px;
 }
 
-.home-section__body {
-  color: var(--ink-soft);
-  line-height: 1.65;
-  max-width: 60ch;
-}
-
-.home-quote {
-  padding: 56px 0 0;
-}
-
-.home-quote__line {
-  font-size: clamp(1.3rem, 4vw, 1.6rem);
+.me__name {
+  font-family: var(--pixel);
+  font-size: clamp(30px, 6vw, 40px);
+  font-weight: 700;
   color: var(--ink);
 }
 
-.home-quote__body {
-  margin-top: 14px;
-  color: var(--ink-soft);
-  line-height: 1.65;
-  max-width: 58ch;
+.me__photo {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin: 22px auto 24px;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--rule);
 }
 
-.home-currently {
+.me__insert {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
 }
 
-.home-currently li {
-  color: var(--ink-soft);
-  padding-left: 16px;
-  position: relative;
-  line-height: 1.55;
-  max-width: 58ch;
+.me__insert .me__label {
+  margin: 0;
+  font-size: 11px;
+  animation: insert-blink 1.4s steps(1) infinite;
 }
 
-.home-currently li::before {
-  content: '-';
-  position: absolute;
-  left: 0;
-  color: var(--ink-faint);
+@keyframes insert-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
-.home-featured {
-  display: flex;
-  flex-direction: column;
+.me__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.home-featured__link {
-  display: block;
-  padding: 18px 10px;
-  margin-inline: -10px;
-  border-radius: 6px;
-  transition: background-color 0.15s ease;
-}
-
-.home-featured__link:hover {
-  background: var(--accent-soft);
-}
-
-.home-featured__title {
-  display: block;
-  font-weight: 500;
-  transition: color 0.15s ease;
-}
-
-.home-featured__link:hover .home-featured__title {
+.me__motto {
   color: var(--accent);
+  margin-bottom: 12px !important;
 }
 
-.home-featured__summary {
-  display: block;
-  margin-top: 4px;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-  max-width: 56ch;
+.me__links {
+  margin-top: 12px !important;
 }
 
-.home-more {
-  margin-top: 18px;
+.me .rocky {
+  margin-top: 36px;
+  border-bottom: none;
 }

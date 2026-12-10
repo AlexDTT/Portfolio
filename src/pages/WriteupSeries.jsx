@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
-import { Lightbox } from './CV.jsx'
-import { levelLabel, writeups } from '../data.js'
-import './Writeups.css'
+import { Lightbox } from '../components/Media.jsx'
+import { OWASP, levelId, levelLabel, levelTag, writeups } from '../data.js'
+import './WriteupSeries.css'
 
 const documents = import.meta.glob('/src/writeups/**/*.md', {
   eager: true,
@@ -23,6 +23,12 @@ const isExternal = (url) => /^([a-z]+:|\/\/)/i.test(url)
 const resolvePath = (url, documentPath) =>
   decodeURI(new URL(url, `http://local${documentPath}`).pathname)
 
+const documentFor = (series, file) => documents[`/src/writeups/${series.id}/${file}`]
+
+// The level's own "# Title" line.
+const levelTitle = (series, file) =>
+  documentFor(series, file)?.match(/^#\s+(.+)$/m)?.[1] ?? levelId(file)
+
 function WriteupImage({ src, alt = '' }) {
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
@@ -30,10 +36,10 @@ function WriteupImage({ src, alt = '' }) {
 
   return (
     <>
-      <button type="button" className="writeup__image" onClick={() => setOpen(true)}>
+      <button type="button" className="level__image" onClick={() => setOpen(true)}>
         <img src={src} alt={alt} loading="lazy" />
       </button>
-      {alt && <span className="writeup__caption">{alt}</span>}
+      {alt && <span className="level__caption">{alt}</span>}
       {open && <Lightbox images={[{ src, alt }]} index={0} onClose={close} onStep={step} />}
     </>
   )
@@ -41,13 +47,13 @@ function WriteupImage({ src, alt = '' }) {
 
 function Level({ series, file }) {
   const documentPath = `/src/writeups/${series.id}/${file}`
+  const tag = levelTag(series, file)
   const components = {
-    // Each file's title sits under the series title on this page.
     h1: 'h2',
     h2: 'h3',
     a({ href, children }) {
       return (
-        <a className="link" href={href} target="_blank" rel="noreferrer">
+        <a href={href} target="_blank" rel="noreferrer">
           {children}
         </a>
       )
@@ -59,39 +65,16 @@ function Level({ series, file }) {
   }
 
   return (
-    <article className="writeup" id={levelId(file)}>
-      <div className="writeup__body">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-          {documents[documentPath]}
-        </ReactMarkdown>
-      </div>
+    <article className="level" id={levelId(file)}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+        {documents[documentPath]}
+      </ReactMarkdown>
+      {tag?.owasp && (
+        <p className="level__owasp"><span className="tag">{tag.owasp}</span> 
+          OWASP Top 10: {OWASP[tag.owasp]}
+        </p>
+      )}
     </article>
-  )
-}
-
-// "levels/natas04.md" -> "natas04", used as the level's anchor.
-const levelId = (file) => file.split('/').pop().replace(/\.md$/, '')
-
-// The level's own "# Title" line, without the "(in progress)" note.
-const levelTitle = (markdown = '', file) =>
-  (markdown.match(/^#\s+(.+)$/m)?.[1] ?? levelId(file)).replace(/\s*\(in progress\)\s*$/i, '')
-
-function Contents({ series }) {
-  const pending = series.inProgress ?? []
-  return (
-    <nav className="writeup-toc" aria-label="Levels">
-      <h2 className="section-heading">Contents</h2>
-      <ol className="writeup-toc__list">
-        {series.levels.map((file) => (
-          <li key={file}>
-            <Link className="writeup-toc__link" to={`#${levelId(file)}`}>
-              {levelTitle(documents[`/src/writeups/${series.id}/${file}`], file)}
-            </Link>
-            {pending.includes(file) && <span className="writeup-toc__note mono">in progress</span>}
-          </li>
-        ))}
-      </ol>
-    </nav>
   )
 }
 
@@ -103,40 +86,49 @@ export default function WriteupSeries() {
   // This page loads lazily, after Layout has already looked for the #hash
   // target, so jump to it here on first render (e.g. a shared level link).
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant', block: 'start' })
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (!series) return <Navigate to="/writeups" replace />
 
   return (
-    <section className="writeups-page">
-      <Link className="writeups-series__back bracket" to="/writeups">
-        all writeups
-      </Link>
+    <>
+      <header className="page-head">
+        <p className="muted">
+          <Link to="/writeups">write-ups</Link> / {series.category}
+        </p>
+        <h1>{series.title}</h1>
+        <p>{series.summary}</p>
+        <p className="muted">
+          {levelLabel(series)} ·{' '}
+          <a href={series.repo} target="_blank" rel="noreferrer">
+            repo&nbsp;↗
+          </a>
+        </p>
+      </header>
 
-      <div className="writeups-series__head writeups-series__heading">
-        <h1 className="writeups-page__title">{series.title}</h1>
-        <span className="writeups-series__period mono">{series.period}</span>
+      <div className="report">
+        <details className="report__index">
+          <summary>jump to a level</summary>
+          <ol>
+            {series.levels.map((file) => (
+              <li key={file}>
+                <Link to={`#${levelId(file)}`}>{levelTitle(series, file)}</Link>
+              </li>
+            ))}
+          </ol>
+        </details>
+
+        <div className="report__body">
+          {series.levels.map((file, i) => (
+            <div key={file}>
+              {i > 0 && <hr />}
+              <Level series={series} file={file} />
+            </div>
+          ))}
+        </div>
       </div>
-      <p className="writeups-series__category mono">
-        {series.category} · {levelLabel(series)}
-      </p>
-      <p className="writeups-series__summary">{series.summary}</p>
-      <a
-        className="writeups-series__repo bracket"
-        href={series.repo}
-        target="_blank"
-        rel="noreferrer"
-      >
-        open repository
-      </a>
-
-      <Contents series={series} />
-
-      {series.levels.map((file) => (
-        <Level key={file} series={series} file={file} />
-      ))}
-    </section>
+    </>
   )
 }

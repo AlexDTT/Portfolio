@@ -1,7 +1,7 @@
 #import "@preview/clickworthy-resume:1.0.1": *
 
 // One content source and one layout, compiled as short, two-page and extended PDFs.
-// "two-page" is the short CV plus every university project.
+// "two-page" is the short CV plus the university projects marked includeInTwoPage.
 #let data = json("../src/content.json")
 #let version = sys.inputs.at("version", default: "short")
 #let extended = version == "extended"
@@ -29,13 +29,28 @@
   ),
   theme-color: rgb("#26428b"),
   font: "New Computer Modern",
-  font-size: 11pt,
+  // Slightly smaller text keeps the one-page CV on one page.
+  font-size: if extended or two-page { 11pt } else { 10.5pt },
   lang: "en",
   margin: (top: 1cm, bottom: 1cm, left: 1cm, right: 1cm),
 )
 
-#set document(title: data.profile.name + if extended { " - Extended CV" } else if two-page { " - Two-page CV" } else { " - CV" })
+#set document(title: data.profile.name + if extended { " - Extended CV" } else if two-page { " - CV" } else { " - One-page CV" })
 #set par(leading: 0.5em)
+
+// A one-line profile, so the reader knows what I'm after before anything else.
+#par(data.profile.cvSummary)
+
+= Experience
+#for entry in selected(data.experience) {
+  block(breakable: false, exp(
+    title: entry.role,
+    organization: entry.org,
+    date: entry.period,
+    location: entry.location,
+    details: bullets(if extended { entry.points } else { short-points(entry, entry.points) }),
+  ))
+}
 
 = Education
 #for entry in selected(data.education) {
@@ -49,16 +64,18 @@
   ))
 }
 
-= Experience
-#for entry in selected(data.experience) {
-  block(breakable: false, exp(
-    title: entry.role,
-    organization: entry.org,
-    date: entry.period,
-    location: entry.location,
-    details: bullets(if extended { entry.points } else { short-points(entry, entry.points) }),
-  ))
-}
+#let ctfs = selected(data.writeups)
+#if ctfs.len() > 0 [
+  = CTFs
+  #for entry in ctfs {
+    block(breakable: false, exp(
+      title: if extended { link(entry.url, entry.title) } else { [#link(entry.url, entry.title) (#entry.category)] },
+      organization: if extended { entry.category } else { "" },
+      date: entry.period,
+      details: bullets(if extended or two-page { entry.points } else { short-points(entry, entry.points) }),
+    ))
+  }
+]
 
 = Projects
 #for entry in selected(data.projects) {
@@ -73,7 +90,7 @@
         par([#strong[Stack:] #entry.stack.join(", ").])
       } else {
         let points = short-points(entry, (entry.summary,))
-        let stack = "Stack: " + entry.stack.join(", ") + "."
+        let stack = "Stack: " + entry.at("cv", default: (:)).at("stack", default: entry.stack).join(", ") + "."
         if points.len() == 1 {
           bullets((points.first() + " " + stack,))
         } else {
@@ -84,7 +101,9 @@
   ))
 }
 
-#let coursework = if two-page { data.universityProjects } else { selected(data.universityProjects) }
+#let coursework = if two-page {
+  data.universityProjects.filter(entry => entry.at("cv", default: (:)).at("includeInTwoPage", default: false))
+} else { selected(data.universityProjects) }
 #if coursework.len() > 0 [
   = University Projects
   #for entry in coursework {
@@ -101,19 +120,6 @@
           par(link("https://www.youtube.com/watch?v=" + entry.video.id, "Watch walkthrough"))
         }
       ],
-    ))
-  }
-]
-
-#let ctfs = selected(data.writeups)
-#if ctfs.len() > 0 [
-  = CTFs
-  #for entry in ctfs {
-    block(breakable: false, exp(
-      title: if extended { link(entry.url, entry.title) } else { [#link(entry.url, entry.title) (#entry.category)] },
-      organization: if extended { entry.category } else { "" },
-      date: entry.period,
-      details: bullets(if extended or two-page { entry.points } else { short-points(entry, entry.points) }),
     ))
   }
 ]

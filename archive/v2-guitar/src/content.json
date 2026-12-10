@@ -1,0 +1,698 @@
+{
+  "profile": {
+    "name": "Alexandre Teixeira",
+    "location": "Porto, Portugal",
+    "studying": "Informatics and Computing Engineering, FEUP (until 2027)",
+    "aiming": "MSc in Information Security, FCUP",
+    "cvSummary": "Computer engineering student at FEUP (graduating 2027) moving into application security. I've built two-factor authentication and access control for clients and now work through web security wargames.",
+    "tagline": "Computer engineering student in Porto. Guitar, metal, football, and taking things apart.",
+    "email": "alex.dinis.06@gmail.com",
+    "website": "https://alexdtt.github.io/Portfolio",
+    "github": "https://github.com/AlexDTT",
+    "linkedin": "https://linkedin.com/in/alexandre-teixeira-186093278/"
+  },
+  "about": [
+    "I spent my first years as a developer building permission systems and two-factor authentication for clients. Somewhere along the way I got more interested in how people get around them.",
+    "Now I'm working through wargames, writing up every level, and aiming for the MSc in Information Security at FCUP."
+  ],
+  "offClock": [
+    {
+      "title": "Guitar & metal",
+      "body": "I play guitar whenever I can, and metal is my music."
+    },
+    {
+      "title": "Football",
+      "body": "Playing it and watching it. It even made its way into my INESC TEC internship."
+    },
+    {
+      "title": "Homelab",
+      "body": "A setup at home where I run things, break them and put them back together."
+    },
+    {
+      "title": "Taking things apart",
+      "body": "Software or hardware, I like opening things up to see how they work and whether I can adapt them."
+    }
+  ],
+  "currently": [
+    "Third year at FEUP, finishing in 2027",
+    "Working through Natas. Level 18 is still winning",
+    "Cybersecurity department at ACM FEUP",
+    "Getting ready to apply for the MSc in Information Security at FCUP"
+  ],
+  "projects": [
+    {
+      "id": "ai-scout",
+      "title": "The AI Scout",
+      "period": "Jul 2026 - Aug 2026",
+      "org": "INESC TEC / FEUP research project",
+      "summary": "A prototype for football analysts and scouts, built during my summer internship at INESC TEC.",
+      "detail": "I worked on it with one other developer, supervised by researchers from FEUP and INESC TEC and a partner from industry. I did the backend, a chatbot that answers questions about matches, automatic match reports and the charts that compare players. I also connected the computer vision pipeline that tracks players and the ball, then used those positions to tag match events, either by hand or semi-automatically. The analysts we built it for did not want an AI making their calls, so most of the effort went into fitting the way they already work.",
+      "stack": [
+        "Computer Vision",
+        "AI Chatbot",
+        "Full-stack",
+        "Data Visualization"
+      ],
+      "link": null,
+      "cv": {
+        "includeInShort": false
+      }
+    },
+    {
+      "id": "novasupplier",
+      "title": "NovaSupplier",
+      "period": "Sep 2025 - Mar 2026",
+      "org": "B2B Sourcing Platform",
+      "summary": "A B2B platform where brands find and work with verified European suppliers.",
+      "detail": "I worked on both the Next.js frontend and the Nest.js API. The platform keeps the whole order cycle in one place: finding suppliers, quotes, orders, invoices, shipping and messages.",
+      "stack": [
+        "Next.js",
+        "Nest.js",
+        "Tailwind CSS",
+        "Prisma",
+        "PostgreSQL",
+        "REST API"
+      ],
+      "link": "https://novasupplier.com",
+      "cv": {
+        "includeInShort": true,
+        "shortPoints": [
+          "B2B platform where brands find verified European suppliers instead of going to trade fairs.",
+          "Worked on the Next.js frontend and Nest.js API, on supplier discovery, quotes, orders and messaging."
+        ],
+        "stack": [
+          "Next.js",
+          "Nest.js",
+          "PostgreSQL (Prisma)"
+        ]
+      }
+    },
+    {
+      "id": "cheetah",
+      "title": "Cheetah",
+      "period": "Sep 2023 - May 2024",
+      "org": "SaaS Scheduling Platform",
+      "summary": "Scheduling software for business clients, with calendars that stay in sync.",
+      "detail": "Built during my internship at Fullscreen, next to my work on the company's CMS and client projects. I wrote the scheduling logic and the calendar sync on a Symfony backend.",
+      "stack": [
+        "Symfony",
+        "PHP",
+        "MySQL",
+        "JavaScript",
+        "Twig",
+        "HTML/CSS"
+      ],
+      "link": null,
+      "cv": {
+        "includeInShort": true,
+        "shortPoints": [
+          "Scheduling software for business clients, with calendars that stay in sync in real time."
+        ],
+        "stack": [
+          "Symfony (PHP)",
+          "MySQL",
+          "JavaScript"
+        ]
+      }
+    },
+    {
+      "id": "boavista",
+      "title": "Boavista Kickboxing",
+      "period": "May 2023 - Jun 2023",
+      "org": "Gym Management Platform",
+      "summary": "A management system for a kickboxing gym, made in high school.",
+      "detail": "One of my first real projects, built with a few classmates in high school. It handled member sign-ups, class schedules, attendance, weight and performance tracking, plus a small shop for the gym's merchandise.",
+      "stack": [
+        "PHP",
+        "MySQL",
+        "JavaScript",
+        "HTML/CSS"
+      ],
+      "link": null,
+      "cv": {
+        "includeInShort": true,
+        "shortPoints": [
+          "Management system for a kickboxing gym: member registration, class scheduling, attendance, weight tracking, analytics and a merchandise store."
+        ],
+        "stack": [
+          "PHP",
+          "MySQL",
+          "JavaScript"
+        ]
+      }
+    }
+  ],
+  "experience": [
+    {
+      "id": "acm-feup",
+      "role": "Cybersecurity Department Member",
+      "org": "ACM FEUP Student Chapter",
+      "type": "part-time",
+      "period": "Oct 2026 - Present",
+      "location": "Porto, Portugal",
+      "points": [
+        "Play CTFs with the chapter's cybersecurity team.",
+        "Explore different exploitation techniques and areas of security together with other members."
+      ],
+      "cv": {
+        "includeInShort": true
+      }
+    },
+    {
+      "id": "inesc",
+      "role": "Software Engineering Intern",
+      "org": "INESC TEC",
+      "type": "internship",
+      "period": "Jul 2026 - Aug 2026",
+      "location": "Porto, Portugal / Vila Real, Portugal",
+      "points": [
+        "Built a full-stack prototype that helps football analysts review matches: an AI chatbot, automated match reports and dashboards comparing players.",
+        "Integrated computer vision that tracks players and the ball and tags match events semi-automatically."
+      ],
+      "cv": {
+        "includeInShort": true
+      }
+    },
+    {
+      "id": "novasupplier-job",
+      "role": "Full-stack Developer",
+      "org": "NovaSupplier",
+      "type": "full-time",
+      "period": "Sep 2025 - Mar 2026",
+      "location": "Remote",
+      "points": [
+        "Contributed across a Next.js frontend and Nest.js API for a B2B sourcing platform.",
+        "Worked on features spanning supplier discovery, quote management, orders, and messaging."
+      ],
+      "cv": {
+        "includeInShort": false
+      }
+    },
+    {
+      "id": "fullscreen",
+      "role": "Full-stack Intern",
+      "org": "Fullscreen",
+      "security": "Built role-based access control, permission systems and TOTP two-factor authentication.",
+      "type": "internship",
+      "period": "Jul 2023 - May 2024",
+      "location": "Serzedo, Vila Nova de Gaia",
+      "points": [
+        "Built permission systems, user management and a role-based document repository for FirstPharma, a pharmacy management platform (Symfony, PHP).",
+        "Implemented two-factor authentication (TOTP with Google Authenticator or email) and product attribute management for StudioCMS, Fullscreen's own CMS.",
+        "Integrated a file repository module into the Livraria Lello website, with custom UI for each document type."
+      ],
+      "cv": {
+        "includeInShort": true
+      }
+    }
+  ],
+  "universityProjects": [
+    {
+      "id": "arc-gym",
+      "title": "ARC Gym",
+      "security": "Bearer-authenticated REST API, audit logs, session controls, backups and security hardening.",
+      "logo": "/media/cv/arc-gym/arclogo.webp",
+      "team": "3-person team",
+      "course": "Web Languages and Technologies",
+      "period": "Mar 2026 - Jun 2026",
+      "repo": null,
+      "points": [
+        "Gym management web app built without frameworks, in PHP, SQLite and vanilla JavaScript.",
+        "Members book classes (with waitlists), reserve equipment and check in with a QR code. Trainers and admins run the gym from their own dashboards.",
+        "Secured it with a Bearer-token REST API, audit logs, session controls, backups and security hardening."
+      ],
+      "detail": [
+        "A gym management platform written without frameworks: plain PHP, SQLite through PDO, HTML, CSS and vanilla JavaScript.",
+        "Members join classes or waitlists, book equipment and personal training sessions, and show a QR pass at the door. Trainers manage their own schedules. Admins look after the rest, from users and equipment to audit logs, backups and API clients.",
+        "We spent a lot of time on security: prepared statements, output escaping, CSRF tokens, hashed passwords and API tokens, session rotation, role checks, upload validation and rate limits. It also has a public REST API that answers in JSON or XML."
+      ],
+      "galleries": [
+        {
+          "heading": "Public and member experience",
+          "columns": 2,
+          "ratio": "1400 / 861",
+          "images": [
+            {
+              "src": "/media/cv/arc-gym/landing.webp",
+              "alt": "ARC Gym public landing page"
+            },
+            {
+              "src": "/media/cv/arc-gym/login.webp",
+              "alt": "ARC Gym login and registration page"
+            },
+            {
+              "src": "/media/cv/arc-gym/dashboard.webp",
+              "alt": "ARC Gym member dashboard and weekly class schedule"
+            },
+            {
+              "src": "/media/cv/arc-gym/profile.webp",
+              "alt": "ARC Gym member profile and account controls"
+            },
+            {
+              "src": "/media/cv/arc-gym/public-trainer-page.webp",
+              "alt": "ARC Gym public trainer profile"
+            },
+            {
+              "src": "/media/cv/arc-gym/pass-page.webp",
+              "alt": "ARC Gym digital QR membership pass"
+            }
+          ]
+        },
+        {
+          "heading": "Trainer and admin tools",
+          "columns": 2,
+          "ratio": "1400 / 861",
+          "images": [
+            {
+              "src": "/media/cv/arc-gym/trainer-dashboard-1.webp",
+              "alt": "ARC Gym trainer schedule dashboard"
+            },
+            {
+              "src": "/media/cv/arc-gym/trainer-dashboard-2.webp",
+              "alt": "ARC Gym trainer analytics dashboard"
+            },
+            {
+              "src": "/media/cv/arc-gym/admin-dashboard.webp",
+              "alt": "ARC Gym landing-page administration interface"
+            },
+            {
+              "src": "/media/cv/arc-gym/admin-equipment.webp",
+              "alt": "ARC Gym equipment administration interface"
+            },
+            {
+              "src": "/media/cv/arc-gym/admin-plans.webp",
+              "alt": "ARC Gym membership plan administration interface"
+            }
+          ]
+        }
+      ],
+      "cv": {
+        "includeInShort": false,
+        "includeInTwoPage": true
+      }
+    },
+    {
+      "id": "clutch",
+      "title": "Clutch",
+      "security": "QR verification of help sessions, moderation tools and offline-aware flows.",
+      "logo": "/media/cv/clutch/clutchlogo.webp",
+      "team": "3-person team",
+      "course": "Software Engineering",
+      "period": "Feb 2026 - Jun 2026",
+      "repo": null,
+      "points": [
+        "Campus app that matches FEUP students who need help with a subject to nearby students who can give it, and rewards helpers with karma.",
+        "Built real-time offers and chat, indoor campus maps, QR check-in to verify a help session took place, and moderation tools.",
+        "Made with React Native (Expo), TypeScript and Convex."
+      ],
+      "detail": [
+        "A mobile app for FEUP students who get stuck on something. You pick a course unit and send an SOS. Someone nearby who can help answers and you meet on campus. The session is confirmed with a QR code, and afterwards you can chat with each other and leave a review.",
+        "We built it with Expo, React Native, TypeScript and Convex. Helpers earn karma, badges and streaks that show up on leaderboards. Users can block people or set quiet hours, and there is a separate analytics dashboard for admins that was designed with privacy in mind."
+      ],
+      "video": {
+        "id": "JZyJXNlv0VE",
+        "title": "Clutch walkthrough"
+      },
+      "galleries": [
+        {
+          "heading": "App walkthrough",
+          "columns": 3,
+          "ratio": "9 / 20",
+          "images": [
+            {
+              "src": "/media/cv/clutch/request-help.webp",
+              "alt": "Clutch searching for a nearby peer for a selected FEUP course unit"
+            },
+            {
+              "src": "/media/cv/clutch/session-chat.webp",
+              "alt": "Clutch live help session with elapsed time, QR verification, and chat"
+            },
+            {
+              "src": "/media/cv/clutch/leaderboard.webp",
+              "alt": "Clutch weekly course and individual karma leaderboard"
+            }
+          ]
+        }
+      ],
+      "cv": {
+        "includeInShort": false,
+        "includeInTwoPage": true
+      }
+    },
+    {
+      "id": "ninjix",
+      "title": "Ninjix",
+      "logo": "/media/cv/ninjix/ninjixlogo.webp",
+      "team": "4-person team",
+      "course": "LCOM",
+      "period": "Feb 2026 - Jun 2026",
+      "repo": null,
+      "link": "https://arcade.rgo.pt/#game=ninjix-e742f8bcdc75",
+      "linkLabel": "play it in the browser",
+      "points": [
+        "Tower-defense game in C for MINIX, on a small engine we wrote that works directly with the timer, keyboard, mouse, graphics and serial-port interrupts.",
+        "Two-player mode over the serial port (UART), using a binary protocol we designed with handshakes and retransmission."
+      ],
+      "detail": [
+        "Our final project for Computer Laboratory: a tower-defense game in C for MINIX 3, with no game framework. Underneath it is a small event-driven engine built on the drivers we wrote during the course.",
+        "It runs at 60 Hz and draws through a back buffer. There are eight enemy types, towers you can upgrade and point at different targets, waves, menus and overlays. We also made our own tools for it: a PNG-to-XPM converter, generated documentation and a profiler that outputs flame graphs.",
+        "Multiplayer links two computers through the serial port at 115200 bps. One player spends elixir to send enemies while the other places and upgrades towers. A binary protocol we designed handles finding the other machine, picking roles, game events, pausing and restarts."
+      ],
+      "video": {
+        "id": "v18kjteAinA",
+        "title": "Ninjix walkthrough"
+      },
+      "cv": {
+        "includeInShort": false,
+        "includeInTwoPage": true
+      }
+    },
+    {
+      "id": "compiler-register-allocation",
+      "title": "Compiler Register Allocation",
+      "logo": "/media/cv/compiler-register-allocation/registerallocationlogo.webp",
+      "team": "3-person team",
+      "course": "Algorithm Design",
+      "period": "May 2026",
+      "repo": "https://github.com/AlexDTT/CompilerRegisterAllocationProject",
+      "points": [
+        "Register allocator for a compiler: decides which variables live in the CPU's limited registers and which spill to memory, by coloring an interference graph.",
+        "Implemented and compared several strategies (spilling, live-range splitting, DSatur ordering, branch-and-bound), with graph visualizations of the results."
+      ],
+      "detail": [
+        "A C++ tool from a compiler back end that decides which variables live in which CPU registers when there are not enough to go around. It merges live ranges into webs, builds an interference graph and colours it.",
+        "We went past the greedy baseline we were given. Our allocator takes shortcuts on simple graph shapes, orders nodes with DSatur and runs a bounded branch-and-bound search on small graphs. When something has to go to memory it can spill it or split its live range. One of our split strategies, free_split, tries candidate splits and only keeps one if it measurably helps."
+      ],
+      "galleries": [
+        {
+          "heading": "Interference graph examples",
+          "columns": 2,
+          "ratio": "4 / 3",
+          "images": [
+            {
+              "src": "/media/cv/compiler-register-allocation/basic.webp",
+              "alt": "Basic colored interference graph with register reuse"
+            },
+            {
+              "src": "/media/cv/compiler-register-allocation/spilling.webp",
+              "alt": "Three-clique interference graph with one web spilled to memory"
+            },
+            {
+              "src": "/media/cv/compiler-register-allocation/splitting.webp",
+              "alt": "Interference graph before and after splitting a live range"
+            },
+            {
+              "src": "/media/cv/compiler-register-allocation/noninterference-chain.webp",
+              "alt": "Non-interference chain showing when registers can be reused"
+            },
+            {
+              "src": "/media/cv/compiler-register-allocation/web-fusion.webp",
+              "alt": "Interference graph showing transitive web fusion"
+            }
+          ]
+        }
+      ],
+      "cv": {
+        "includeInShort": false,
+        "includeInTwoPage": true
+      }
+    },
+    {
+      "id": "scientific-review-assignment",
+      "title": "Scientific Review Assignment",
+      "logo": "/media/cv/scientific-review-assignment/scientificreviewlogo.webp",
+      "team": "3-person team",
+      "course": "Algorithm Design",
+      "period": "Mar 2026 - May 2026",
+      "repo": "https://github.com/AlexDTT/MaxflowProject",
+      "points": [
+        "Assigns reviewers to scientific papers by modeling the problem as a max-flow network that respects each reviewer's expertise and capacity.",
+        "Implemented Ford-Fulkerson and Edmonds-Karp in C++, plus an analysis of which papers are at risk when a reviewer drops out."
+      ],
+      "detail": [
+        "A C++ tool that assigns reviewers to scientific papers by turning the problem into maximum flow. Papers and reviewers sit on the two sides of a network. The capacities encode how many reviews each paper needs, how much work each reviewer can take on and who has the right expertise.",
+        "It implements both Ford-Fulkerson and Edmonds-Karp, so the two can be compared on the same data. It runs interactively or in batch mode, exports the assignments to CSV and can show what happens to coverage if a reviewer drops out."
+      ],
+      "galleries": [
+        {
+          "heading": "Flow-network model",
+          "columns": 2,
+          "ratio": "6 / 5",
+          "images": [
+            {
+              "src": "/media/cv/scientific-review-assignment/architecture.webp",
+              "alt": "Architecture of the scientific review assignment maximum-flow pipeline"
+            },
+            {
+              "src": "/media/cv/scientific-review-assignment/example-graph.webp",
+              "alt": "Example maximum-flow assignment from submissions to reviewers"
+            }
+          ]
+        }
+      ],
+      "cv": {
+        "includeInShort": false
+      }
+    },
+    {
+      "id": "tanktussle",
+      "title": "TankTussle",
+      "logo": "/media/cv/tanktussle/tanktusslelogo.webp",
+      "team": "3-person team",
+      "course": "Software Design and Testing",
+      "period": "Sep 2025 - Jan 2026",
+      "repo": "https://github.com/FEUP-LDTS-2025/project-t08-g05",
+      "points": [
+        "2D tank battle game in Java with a terminal UI (Lanterna), local 1v1 multiplayer and a single-player AI.",
+        "Bouncing projectiles, destructible walls, several maps and a map editor, structured with MVC and the state pattern."
+      ],
+      "detail": [
+        "A local tank battle game in Java with Lanterna, inspired by TankTrouble and made for LDTS 2025/26.",
+        "You can play 1v1 against a friend or against an AI with three difficulty levels. Shots bounce off the walls, some walls break, and a built-in editor lets you make your own maps.",
+        "We organised it around MVC, explicit game states and an event loop, with several classic design patterns. Gradle runs JUnit, jqwik, Mockito, JaCoCo, Pitest and Spotless for tests, mutation testing, coverage and formatting."
+      ],
+      "galleries": [
+        {
+          "heading": "Game screenshots",
+          "columns": 2,
+          "ratio": "17 / 9",
+          "images": [
+            {
+              "src": "/media/cv/tanktussle/splashscreen.webp",
+              "alt": "TankTussle splash screen with ASCII tank logo"
+            },
+            {
+              "src": "/media/cv/tanktussle/player-wins-round.webp",
+              "alt": "TankTussle local multiplayer round with a player victory"
+            },
+            {
+              "src": "/media/cv/tanktussle/ai-wins-round.webp",
+              "alt": "TankTussle single-player match against AI with projectiles and particles"
+            },
+            {
+              "src": "/media/cv/tanktussle/pause-menu.webp",
+              "alt": "TankTussle pause menu"
+            }
+          ]
+        }
+      ],
+      "cv": {
+        "includeInShort": false
+      }
+    }
+  ],
+  "education": [
+    {
+      "id": "feup",
+      "institution": "Faculty of Engineering, University of Porto",
+      "degree": "B.S. | Informatics and Computing Engineering",
+      "location": "Porto, Portugal",
+      "period": "Sep 2024 - Jun 2027",
+      "cv": {
+        "includeInShort": true
+      }
+    },
+    {
+      "id": "carvalhos",
+      "institution": "Colégio Internato dos Carvalhos",
+      "highlight": "GPA: 20.0/20",
+      "degree": "High School Diploma | Informática",
+      "location": "Carvalhos, Vila Nova de Gaia",
+      "period": "Sep 2021 - Jun 2024",
+      "cv": {
+        "includeInShort": true
+      }
+    }
+  ],
+  "writeups": [
+    {
+      "id": "natas",
+      "title": "OverTheWire Natas",
+      "category": "Web security wargame",
+      "period": "Nov 2026 - Present",
+      "summary": "My notes from OverTheWire's Natas, one level at a time. For each level I explain what was wrong with the page, how I found it and what I sent to get in. The passwords stay out, as OverTheWire asks.",
+      "repo": "https://github.com/AlexDTT/nataslevelsctfs",
+      "url": "https://alexdtt.github.io/Portfolio/writeups/natas",
+      "points": [
+        "Completed levels 0-17, covering SQL injection (including boolean and time-based blind), command injection, local file inclusion, file upload bypasses, and cookie tampering",
+        "Scripted blind extraction in Python and documented the work in public writeups"
+      ],
+      "cv": {
+        "includeInShort": true,
+        "shortPoints": [
+          "Levels 0-17: blind SQL injection scripted in Python, command injection, file inclusion, and upload bypasses."
+        ]
+      },
+      "levels": [
+        "levels/natas00-03.md",
+        "levels/natas04.md",
+        "levels/natas05.md",
+        "levels/natas06.md",
+        "levels/natas07.md",
+        "levels/natas08.md",
+        "levels/natas09.md",
+        "levels/natas10.md",
+        "levels/natas11.md",
+        "levels/natas12.md",
+        "levels/natas13.md",
+        "levels/natas14.md",
+        "levels/natas15.md",
+        "levels/natas16.md",
+        "levels/natas17.md",
+        "levels/natas18.md"
+      ],
+      "inProgress": [
+        "levels/natas18.md"
+      ],
+      "levelTags": {
+        "levels/natas00-03.md": {
+          "vuln": "Secrets in page source",
+          "owasp": "A02"
+        },
+        "levels/natas04.md": {
+          "vuln": "Referer-based access control",
+          "owasp": "A01"
+        },
+        "levels/natas05.md": {
+          "vuln": "Client-side auth cookie",
+          "owasp": "A01"
+        },
+        "levels/natas06.md": {
+          "vuln": "Exposed include file",
+          "owasp": "A02"
+        },
+        "levels/natas07.md": {
+          "vuln": "Local file inclusion",
+          "owasp": "A01"
+        },
+        "levels/natas08.md": {
+          "vuln": "Reversible encoding as a secret",
+          "owasp": "A04"
+        },
+        "levels/natas09.md": {
+          "vuln": "OS command injection",
+          "owasp": "A05"
+        },
+        "levels/natas10.md": {
+          "vuln": "Argument injection past a blacklist",
+          "owasp": "A05"
+        },
+        "levels/natas11.md": {
+          "vuln": "XOR-encrypted cookie",
+          "owasp": "A04"
+        },
+        "levels/natas12.md": {
+          "vuln": "Unrestricted file upload",
+          "owasp": "A06"
+        },
+        "levels/natas13.md": {
+          "vuln": "Magic-byte upload bypass",
+          "owasp": "A06"
+        },
+        "levels/natas14.md": {
+          "vuln": "SQL injection auth bypass",
+          "owasp": "A05"
+        },
+        "levels/natas15.md": {
+          "vuln": "Boolean blind SQL injection",
+          "owasp": "A05"
+        },
+        "levels/natas16.md": {
+          "vuln": "Command injection oracle",
+          "owasp": "A05"
+        },
+        "levels/natas17.md": {
+          "vuln": "Time-based blind SQL injection",
+          "owasp": "A05"
+        },
+        "levels/natas18.md": {
+          "vuln": "Session management",
+          "owasp": "A07"
+        }
+      }
+    }
+  ],
+  "skills": [
+    {
+      "label": "Languages",
+      "items": [
+        "Python",
+        "JavaScript",
+        "TypeScript",
+        "PHP",
+        "C/C++",
+        "Java",
+        "SQL"
+      ]
+    },
+    {
+      "label": "Security",
+      "items": [
+        "Authentication",
+        "TOTP/2FA",
+        "RBAC",
+        "SQL injection",
+        "Command injection",
+        "File inclusion",
+        "Burp Suite"
+      ]
+    },
+    {
+      "label": "Web",
+      "items": [
+        "React",
+        "Next.js",
+        "Nest.js",
+        "Node.js",
+        "Symfony",
+        "REST APIs",
+        "Tailwind CSS"
+      ]
+    },
+    {
+      "label": "Data & AI",
+      "items": [
+        "PostgreSQL",
+        "MySQL",
+        "SQLite",
+        "Prisma",
+        "Computer Vision",
+        "Data Visualization"
+      ]
+    },
+    {
+      "label": "Tools",
+      "items": [
+        "Git",
+        "Linux"
+      ]
+    },
+    {
+      "label": "Languages Spoken",
+      "items": [
+        "Portuguese (Native)",
+        "English (Advanced)"
+      ]
+    }
+  ]
+}

@@ -1,59 +1,76 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import EntryLogo from '../components/EntryLogo.jsx'
-import { profile, qa, quote, currently, projects } from '../data.js'
+import Rocky from '../components/Rocky.jsx'
+import EmailReveal from '../components/EmailReveal.jsx'
+import Sprite from '../components/Sprite.jsx'
+import { about, profile, writeups } from '../data.js'
+import cvUrl from '../generated/cv/alexandre-teixeira-cv.pdf?url'
+import onePageUrl from '../generated/cv/alexandre-teixeira-one-page-cv.pdf?url'
+import extendedUrl from '../generated/cv/alexandre-teixeira-extended-cv.pdf?url'
 import './Home.css'
 
+// The Natas level I'm on right now, from the write-ups' "inProgress" list.
+const stuckOn = writeups.find((s) => s.id === 'natas')?.inProgress?.[0]?.split('/').pop().replace('.md', '')
+
 export default function Home() {
-  const featured = projects.slice(0, 2)
+  const [booting, setBooting] = useState(true)
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setBooting(false), 900)
+    return () => window.clearTimeout(id)
+  }, [])
 
   return (
-    <>
-      <section className="home-hero">
-        <h1 className="home-hero__title">{profile.name}</h1>
-        <p className="home-hero__intro">{profile.tagline}</p>
-      </section>
+    <section className="me">
+      <h1 className={'me__name glitch' + (booting ? ' is-booting' : '')} data-text="Alex Teixeira">
+        Alex Teixeira
+      </h1>
 
-      {qa.map((item) => (
-        <section className="home-section" key={item.label}>
-          <h2 className="section-heading">{item.label}</h2>
-          <p className="home-section__body">{item.body}</p>
-        </section>
-      ))}
+      <div className="me__photo">
+        {profile.photo ? (
+          <img src={profile.photo} alt={profile.photoAlt} />
+        ) : (
+          <span className="me__insert">
+            <Sprite name="player" px={5} title="Photo coming soon" />
+            <span className="me__label">insert photo</span>
+          </span>
+        )}
+      </div>
 
-      <section className="home-quote">
-        <p className="home-quote__line">{quote.line}</p>
-        <p className="home-quote__body">{quote.body}</p>
-      </section>
-
-      <section className="home-section">
-        <h2 className="section-heading">Now</h2>
-        <ul className="home-currently">
-          {currently.map((line, i) => (
-            <li key={i}>{line}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="home-section">
-        <h2 className="section-heading">Work</h2>
-        <ul className="home-featured">
-          {featured.map((p) => (
-            <li key={p.id}>
-              <Link className="home-featured__link" to={`/projects#${p.id}`}>
-                <EntryLogo src={p.logo} alt={`${p.title} logo`} />
-                <span className="home-featured__title">{p.title}</span>
-                <span className="home-featured__summary">{p.summary}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="home-more">
-          <Link className="bracket" to="/projects">
-            all projects
-            <span className="key-hint">p</span>
-          </Link>
+      <p className="me__motto">{profile.tagline}</p>
+      <p>{about[0]}</p>
+      {stuckOn && (
+        <p>
+          currently stuck on <Link to={`/writeups/natas#${stuckOn}`}>natas level {Number(stuckOn.replace('natas', ''))}</Link>
         </p>
-      </section>
-    </>
+      )}
+      <p>off the clock: {profile.offTheClock}</p>
+      <p>
+        cv:{' '}
+        <a href={cvUrl} download="Alexandre-Teixeira-CV.pdf">
+          full
+        </a>{' '}
+        ·{' '}
+        <a href={onePageUrl} download="Alexandre-Teixeira-CV-1-page.pdf">
+          1 page
+        </a>{' '}
+        ·{' '}
+        <a href={extendedUrl} download="Alexandre-Teixeira-CV-extended.pdf">
+          extended
+        </a>
+      </p>
+      <p className="me__links">
+        <a href={profile.github} target="_blank" rel="noreferrer">
+          github
+        </a>{' '}
+        ·{' '}
+        <a href={profile.linkedin} target="_blank" rel="noreferrer">
+          linkedin
+        </a>{' '}
+        · <EmailReveal />
+      </p>
+
+      <Rocky />
+    </section>
   )
 }

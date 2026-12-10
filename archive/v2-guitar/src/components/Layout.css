@@ -1,0 +1,130 @@
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding: 28px 0;
+}
+
+.site-logo {
+  font-family: var(--gothic);
+  font-size: 34px;
+  line-height: 1;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.site-logo:hover {
+  color: var(--ink);
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 26px;
+  font-size: 18px;
+}
+
+.site-header nav a {
+  text-decoration: none;
+}
+
+.site-header nav a.active {
+  padding: 1px 8px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.site-header nav .site-cv {
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent);
+}
+
+/* Flag hand-in, above the footer on every page */
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-top: 112px;
+  padding: 32px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.flags__text {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.flags__text h2 {
+  font-size: 30px;
+}
+
+.flags__text p {
+  margin: 4px 0 0;
+}
+
+.flags__form {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.flags__form input {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--accent-deep);
+}
+
+.flags__form .btn {
+  height: 46px;
+  border: 0;
+}
+
+.flags__msg {
+  flex: 1 1 100%;
+  margin: 0;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.flags__msg--ok {
+  color: var(--accent);
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding: 36px 0 56px;
+  font-size: 16px;
+  color: var(--ink-faint);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer a,
+.email-reveal {
+  color: var(--ink-soft);
+}
+
+.email-reveal {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}

@@ -1,8 +1,72 @@
 # Portfolio - Alexandre Teixeira
 
-Personal homepage, React + Vite + React Router. Markdown/terminal-flavored
-minimalism - monospace throughout, `>` prompt-style links, a light/dark
-toggle, and a few functional details (live Porto clock, keyboard shortcuts).
+Personal site, built with React + Vite + React Router. Simple on purpose: one
+narrow centred column, everything in JetBrains Mono, blue as the only
+colour. The pixel font (Pixelify Sans) is only for the name; the logo is a
+small pixel padlock that has been opened.
+
+Pages: me (`/`), experience, projects, write-ups and blog. The home page is just
+the name, a photo, a motto and a few short lines (studies, the Natas level I'm
+stuck on, interests, CV downloads, contact). The other pages use a wider
+column: experience shows each job as a level (LV 1 to LV 4), projects show
+picture cards for the ones with screenshots or a video (a card opens a panel
+with the details, galleries and video under its row) and then a short list of
+the rest, and
+write-ups list every level with its OWASP tag.
+
+A few small touches: titles glitch (cyan/violet split) when a page opens and on
+hover; small pixel sprites sit next to page titles. The background is a nod
+to Project Hail Mary and Interstellar, drawn as a pixel canvas: a slow
+starfield, Gargantua on the left (a thin bright disk across it and the lensed
+halo over and under it, swallowing stars that pass too close), Tau Ceti in the
+top-right corner, the Petrova line (Astrophage migrating between Tau Ceti and
+the planet Adrian), and the
+Hail Mary as a small rocket that flies in now and then and is bent, slung round
+or swallowed by Gargantua's gravity. All of it is original pixel art.
+
+The space scene carries a few security nods. The padlock from the logo hides
+in the stars as a constellation (top left), open like the logo's. Gargantua doubles as a blackhole route, the real defence that silently
+drops unwanted traffic: hovering it shows `0.0.0.0/0 → null0`, and a rocket
+that falls in is reported as dropped. The rocket is a payload you can steer:
+grab it, pull back like a slingshot and let go to send it off on a new course. The mouse
+acts as an infrared source, so nearby Astrophage swarm to it, and clicking
+empty space releases a burst of light. Clicks on links, buttons and images are
+left alone. The scene is faded out behind the text; on phones only the stars
+and the rocket are drawn.
+
+Under the home page intro, Rocky walks along a faint ground line, animated
+from a six-frame walk cycle in each direction (`public/media/rocky-walk-px.png`,
+cut out of a sprite sheet and redrawn at the scene's chunky pixel size; the
+high-resolution cut-out is in `archive/rocky/`). Click
+him and he answers in his musical language (an ocarina-like voice with low hums
+and clucks, after how the film's sound designers built it), and what he said
+appears as hex bytes you can click to decrypt.
+
+The email starts ROT13-encoded and
+decrypts when clicked. Animations stop when the visitor prefers reduced motion.
+
+Earlier versions are kept in `archive/` (`v1-minimal`, `v2-guitar`), each with
+an `ARCHIVE.md`. They are not part of the build.
+
+## Your photo
+
+Put the image in `public/media/` (for example `public/media/me.jpg`) and set
+`"photo": "/media/me.jpg"` in `profile` in `src/content.json`. Change
+`photoAlt` to describe it. Until then the home page shows a pixel stand-in.
+The frame is square.
+
+## Security of the site itself
+
+- A strict Content Security Policy is added to `index.html` at build time by a
+  small plugin in `vite.config.js` (GitHub Pages cannot send headers, so it is a
+  `<meta>` tag). It is left out of `npm run dev`, which needs inline scripts.
+  The only external origins allowed are YouTube's privacy-enhanced embeds and
+  thumbnails, loaded when a walkthrough is opened.
+- Fonts are self-hosted from `@fontsource` packages (Pixelify Sans and
+  JetBrains Mono) and there are no trackers. Assets are never inlined as `data:` URLs
+  (`build.assetsInlineLimit: 0`), since the CSP only allows fonts from the site.
+- `public/.well-known/security.txt` (RFC 9116) gives a security contact. Renew
+  its `Expires` date before it passes.
 
 ## Run it
 
@@ -19,52 +83,56 @@ npm run build
 
 Output goes to `dist/`, deployable anywhere static (Vercel, Netlify, GitHub
 Pages, Cloudflare Pages). If your host doesn't do SPA rewrites automatically,
-add a rewrite rule so `/projects`, `/writeups`, and `/cv` don't 404 on refresh.
+add a rewrite rule so `/experience`, `/projects`, `/writeups` and `/blog` don't 404 on refresh.
 
 ## Structure
 
 ```
 src/
-  content.json             Shared website/PDF content, skills, and concise CV selection.
-  data.js                  Website exports and base-aware public asset paths.
-  index.css                 Theme tokens (light + dark via [data-theme]), mono-first type, prompt-link + key-hint utilities.
-  App.jsx                    Router setup (/, /projects, /writeups, /cv).
+  content.json              Shared website/PDF content, skills, and CV selections.
+  data.js                   Website exports, asset paths, level labels, OWASP Top 10 names.
+  sprites.js                Pixel-art sprites (padlock, bug, key, floppy, cartridge, ...).
+  index.css                 Colours, fonts, the list style, tags, glitch effect.
+  main.jsx                  Entry point, plus a note in the console.
+  App.jsx                   Routes: /, /experience, /projects, /writeups, /writeups/<id>, /blog.
   hooks/
-    useKeyboardShortcuts.js  Global "h/p/w/c" page shortcuts + "e/g/l" for email/GitHub/LinkedIn.
+    useKeyboardShortcuts.js Page and contact shortcuts.
   components/
-    Layout.jsx                Nav + Footer wrapper, wires up keyboard shortcuts.
-    Nav.jsx                    Clock, theme toggle, bracket-link page nav with key hints.
-    Footer.jsx                 Bracket links (email/github/linkedin) + copyright.
-    ThemeToggle.jsx            Light/dark toggle, persisted to localStorage.
-    Clock.jsx                  Live local time, Europe/Lisbon.
-    ProjectRow.jsx              Click-to-expand project case study, used on /projects.
-  writeups/                 Full writeups as Markdown, one folder per series, plus their screenshots.
+    Layout.jsx              Header (padlock + nav), footer.
+    Sprite.jsx              Draws a sprite from sprites.js as crisp SVG squares.
+    Rocky.jsx               Rocky under the home page intro: walks (sprite sheet), talks, sends hex.
+    Background.jsx          Pixel canvas: Gargantua, Tau Ceti, the Petrova line, Adrian, the rocket.
+    PageHead.jsx            Sprite and glitching title at the top of each page.
+    Decrypt.jsx             Scrambled text that settles into place.
+    EmailReveal.jsx         ROT13 email that decrypts on click.
+    Media.jsx               Walkthrough videos, screenshot galleries and the image viewer.
   pages/
-    Home.jsx                    Greeting, What/Where/Why, pull quote, Now, 2 featured projects.
-    Projects.jsx                  Full project list + university projects (CV-style entries).
-    Writeups.jsx                  List of CTF series at /writeups.
-    WriteupSeries.jsx             One series with every level rendered in full at /writeups/<series id>.
-    CV.jsx                        Experience, Projects, University Projects, Education, Skills, galleries, walkthroughs, and PDF downloads.
+    Home.jsx                Name, photo, motto, a few lines, CV and contact links.
+    Experience.jsx          Jobs as levels, then education.
+    Projects.jsx            Picture cards that open a panel below their row, then the projects without pictures.
+    Writeups.jsx            Each series as a list of levels with OWASP tags.
+    WriteupSeries.jsx       One series: a level index, then every level in full.
+    Blog.jsx                Posts (none yet).
+public/
+  .well-known/security.txt  Security contact.
 ```
 
 ## Editing content
 
 Shared content lives in `src/content.json`:
-- `profile` - name, role, contact links
-- `qa` - the What/Where/Why sections on the homepage
-- `quote` - the pull-quote line + elaboration
-- `currently` - the "Now" bullet list
-- `projects` - the full project list on /projects (also shown on /cv)
-- `experience` - CV work history (role, org, type, period, location)
-- `universityProjects` - FEUP coursework entries on /cv and /projects, with optional `repo` link, plus `galleries` (screenshots, served from `public/media/cv/`) and `video` (YouTube walkthrough id)
-- `education` - school history on /cv
-- `writeups` - CTF series on /writeups, each with a `repo` and `levels` (file paths, in display order, inside both the repo and `src/writeups/<series id>/`). Also shown on /cv and in the PDFs, using `points` and `url`, the full address the PDFs link to
-- `skills` - skill groups shared by /cv and both PDFs
+- `profile` - name, location, `tagline` (the motto), `offTheClock`, `photo`/`photoAlt`, `cvSummary` (the CV's top line), `studying`, `aiming` and contact links
+- `about` - the studies line on the home page
+- `offClock` - longer descriptions of interests (not shown on the site at the moment); the home page uses `profile.offTheClock`
+- `currently` - a short "right now" list (not shown on the site at the moment)
+- `projects` - work projects on /projects
+- `experience` - work history on /experience and in the PDFs
+- `universityProjects` - FEUP coursework on /projects, with optional `repo` link, plus `galleries` (screenshots, served from `public/media/cv/`) and `video` (YouTube walkthrough id)
+- `education` - school history on /experience
+- `writeups` - CTF series on /writeups, each with a `repo` and `levels` (file paths, in display order, inside both the repo and `src/writeups/<series id>/`). Also used in the PDFs, with `points` and `url`, the full address the PDFs link to
+- `skills` - skill groups used by the PDFs
 
-Any entry in `projects`, `experience`, `universityProjects`, or `education`
-may also carry an optional `logo` path to an image under `public/` (e.g.
-`/media/cv/clutch/clutchlogo.webp`). It renders as the small chip above the
-title on /, /projects, and /cv - no component edits needed.
+Entries may also carry an optional `logo` path to an image under `public/`.
+The website no longer shows logos, but they are kept in the content.
 
 No component edits needed for text changes.
 
@@ -79,7 +147,9 @@ change the GitHub repo, or the other way round.
 "Password:" lines. Check screenshots too, as a password in an image can't be
 found by searching the text.
 
-To add a level, add its file to `levels` in `content.json`. To add a CTF, add an
+To add a level, add its file to `levels` in `content.json`, and give it an
+entry in `levelTags` with a short `vuln` name and its OWASP Top 10:2025 code
+(`owasp`, e.g. `"A05"`); the names live in `OWASP` in `src/data.js`. To add a CTF, add an
 entry to `writeups` and put its Markdown in `src/writeups/<series id>/`. Each
 file's `# Title` becomes the level's heading.
 
@@ -96,17 +166,15 @@ GitHub too, commit it to `levels/images/` in the repo with the same name.
 
 ## CV downloads
 
-The CV tab has **Download CV**, **Download 2-page CV** and **Download Extended CV**
-links. All three PDFs
-are generated from `src/content.json` using `cv/resume.typ`, adapted from the
-original `@preview/clickworthy-resume:1.0.1` template. The concise CV keeps
-the original selection; the extended version includes all entries, full
-descriptions, skills, repository links, and walkthrough links. A third
-two-page CV adds every university project (full bullet points) to the concise
-selection.
+The home page links all three: `full`, `1 page` and `extended`. All three PDFs are generated from `src/content.json` using
+`cv/resume.typ`, adapted from the original `@preview/clickworthy-resume:1.0.1`
+template. The main CV is two pages: the concise selection plus every university
+project with full bullet points. The one-page CV keeps only the concise
+selection; the extended version includes all entries, full descriptions,
+skills, repository links, and walkthrough links.
 Screenshot galleries remain on the website.
 
-`npm run build` regenerates both PDFs before building the site, so the existing
+`npm run build` regenerates all three PDFs before building the site, so the existing
 `npm run deploy` publishes matching website and PDF content. `npm run dev`
 also generates them at startup. After editing content during a running dev
 session, regenerate PDFs with:
@@ -115,12 +183,11 @@ session, regenerate PDFs with:
 npm run build:cv
 ```
 
-Outputs are `src/generated/cv/alexandre-teixeira-cv.pdf`,
-`src/generated/cv/alexandre-teixeira-two-page-cv.pdf` and
+Outputs are `src/generated/cv/alexandre-teixeira-cv.pdf` (two pages),
+`src/generated/cv/alexandre-teixeira-one-page-cv.pdf` and
 `src/generated/cv/alexandre-teixeira-extended-cv.pdf`. Vite imports them as
 assets and emits them with content hashes under `dist/assets/`, so downloads
-use the matching PDF rather than a stale public URL. The download handler
-checks the PDF signature before saving and reports failed or timed-out requests.
+use the matching PDF rather than a stale public URL.
 PDFs use PDF 1.4 for viewer compatibility.
 Generated PDFs and the compiler cache are ignored by Git.
 
@@ -155,21 +222,8 @@ extended version.
 
 ## Keyboard shortcuts
 
-`h` → Home · `p` → Projects · `w` → Writeups · `c` → CV · `e` → email · `g` → GitHub ·
-`l` → LinkedIn. Disabled while a modifier key (Cmd/Ctrl/Alt) is held or a
-form field is focused. Defined in `useKeyboardShortcuts.js` - add more by
-extending `ROUTE_KEYS` or `LINK_KEYS`.
+`h` → home · `x` → Experience · `p` → Projects · `w` → Write-ups · `b` → Blog ·
+`e` → email · `g` → GitHub · `l` → LinkedIn. Disabled while a
+modifier key (Cmd/Ctrl/Alt) is held or a form field is focused. Defined in
+`useKeyboardShortcuts.js` - add more by extending `ROUTE_KEYS` or `LINK_KEYS`.
 
-## Theme
-
-`ThemeToggle.jsx` writes a `data-theme` attribute to `<html>` and persists
-the choice to `localStorage`. Default follows the visitor's OS preference
-via `prefers-color-scheme` until they toggle it manually. Both palettes live
-in `src/index.css` under `:root` and `:root[data-theme='dark']`.
-
-## Notes / next steps
-
-- No project screenshots - `ProjectRow` is text-only by design. Add an
-  `image` field per project in `content.json` if you want thumbnails later.
-- Re-read the `qa` and `quote` copy in `content.json` - I wrote it from your
-  resume/LinkedIn, it should sound like you saying it, not like a summary.

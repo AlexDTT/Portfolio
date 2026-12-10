@@ -1,0 +1,76 @@
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 0 0;
+}
+
+.site-logo {
+  display: block;
+}
+
+.site-logo:hover .sprite {
+  animation: logo-wiggle 0.2s steps(2) 2;
+}
+
+@keyframes logo-wiggle {
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-size: 14px;
+  color: var(--ink-faint);
+}
+
+.site-nav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--ink);
+}
+
+.site-nav a.active {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.site-footer {
+  margin: 96px 0 0;
+  padding: 18px 0 36px;
+  font-size: 12px;
+  color: var(--ink-faint);
+  border-top: 1px solid var(--rule);
+}
+
+.site-footer a {
+  color: var(--ink-faint);
+}
+
+.email-reveal {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-deep);
+  text-underline-offset: 4px;
+}
+
+.email-reveal .muted {
+  color: var(--ink-faint);
+}
+
+.email-reveal:hover {
+  color: var(--accent);
+}
+
+.site-footer__keys {
+  white-space: nowrap;
+}

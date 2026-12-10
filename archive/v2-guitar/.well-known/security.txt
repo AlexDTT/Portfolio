@@ -1,0 +1,7 @@
+# Security contact for alexdtt.github.io/Portfolio (RFC 9116).
+# Found something on this site? I'd like to hear about it.
+# QVR7czR5X2gzbGwwX3Izc3AwbnMxYmx5fQ==
+Contact: mailto:alex.dinis.06@gmail.com
+Expires: 2027-11-23T00:00:00.000Z
+Preferred-Languages: en, pt
+Canonical: https://alexdtt.github.io/Portfolio/.well-known/security.txt

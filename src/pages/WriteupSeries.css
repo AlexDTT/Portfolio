@@ -1,0 +1,87 @@
+.page-head h1 {
+  margin: 6px 0 12px;
+}
+
+.page-head p + p {
+  margin-top: 10px;
+}
+
+.report__index {
+  margin-bottom: 40px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+}
+
+.report__index summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.report__index ol {
+  margin: 10px 0 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.report__index a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.report__index a:hover {
+  color: var(--accent);
+}
+
+.report__body hr {
+  margin: 48px 0;
+}
+
+.level {
+  scroll-margin-top: 24px;
+}
+
+.level h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.level h3 {
+  margin: 1.6em 0 0.4em;
+  color: var(--ink);
+}
+
+.level ul.contains-task-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.level__image {
+  display: block;
+  margin: 0.5em 0 0.3em;
+  cursor: zoom-in;
+}
+
+.level__image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.level__caption {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+.level__owasp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 1.4em;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
