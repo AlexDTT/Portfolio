@@ -30,7 +30,9 @@ const C = {
   sunEdge: [226, 150, 72],
   astro: [155, 123, 255],
   astroHot: [214, 200, 255],
-  adrian: [58, 111, 143],
+  adrian: [70, 132, 150],
+  adrianCloud: [150, 196, 198],
+  adrianNight: [12, 20, 34],
   adrianDark: [32, 60, 88],
   air: [62, 230, 210],
   white: [233, 230, 242],
@@ -186,7 +188,7 @@ function setup(w, h) {
   const adrian = {
     x: w * 0.87,
     y: h * 0.76,
-    r: Math.max(4, Math.min(w, h) * 0.02),
+    r: Math.max(6, Math.min(w, h) * 0.03),
   }
 
   // Gargantua: particles on a thin, wide disk around it
@@ -331,26 +333,21 @@ function draw(ctx, w, h, world, t, dt) {
     const gx0 = Math.round(garg.x)
     const gy0 = Math.round(garg.y)
     // the lensed light: the back of the disk bent over the top (broad and
-    // bright) and under the bottom (thin), plus a soft dithered glow around it
-    const glowReach = Math.ceil(gr * 2.3)
+    // bright) and under the bottom (thin), as a thin line hugging the shadow
+    const glowReach = Math.ceil(gr * 1.4)
     for (let py = -glowReach; py <= glowReach; py += 1) {
       for (let px = -glowReach; px <= glowReach; px += 1) {
         const d = Math.hypot(px, py)
         if (d <= gr) continue
         const up = -py / d // 1 straight above, -1 straight below
         const side = 0.7 + 0.3 * (-px / d) // the left side (coming towards us) is brighter
-        const ringWidth = up > 0 ? gr * (0.1 + 0.26 * up * up) : gr * (0.08 + 0.08 * up * up)
+        const ringWidth = up > 0 ? gr * (0.08 + 0.1 * up * up) : gr * 0.08
         const inRing = d - gr
         if (inRing <= ringWidth) {
           const core = 1 - inRing / (ringWidth + 0.01)
           const shimmer = 0.85 + 0.15 * Math.sin(t * 2 + px * 0.9 + py * 0.7)
           const strength = (up > 0 ? 0.8 + 0.2 * up : 0.6 + 0.2 * -up) * side * shimmer
           ctx.fillStyle = rgba(core > 0.45 ? C.diskHot : C.diskWarm, Math.min(1, strength * (0.65 + 0.35 * core)))
-          ctx.fillRect(gx0 + px, gy0 + py, 1, 1)
-        } else if (d < gr * 2.3) {
-          const fade = 1 - (d - gr) / (gr * 1.3)
-          if (fade <= 0 || (px + py) % 2 !== 0) continue
-          ctx.fillStyle = rgba(C.diskWarm, 0.08 * fade * fade * side)
           ctx.fillRect(gx0 + px, gy0 + py, 1, 1)
         }
       }
@@ -395,20 +392,40 @@ function draw(ctx, w, h, world, t, dt) {
       }
     }
 
-    // ---- Adrian ----
-    ctx.fillStyle = rgba(C.air, 0.25)
-    ctx.beginPath()
-    ctx.arc(adrian.x, adrian.y, adrian.r + 1, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = rgba(C.adrian, 1)
-    ctx.beginPath()
-    ctx.arc(adrian.x, adrian.y, adrian.r, 0, Math.PI * 2)
-    ctx.fill()
-    // night side, away from Tau Ceti
-    ctx.fillStyle = rgba(C.adrianDark, 1)
-    ctx.beginPath()
-    ctx.arc(adrian.x - adrian.r * 0.35, adrian.y + adrian.r * 0.35, adrian.r * 0.85, 0, Math.PI * 2)
-    ctx.fill()
+    // ---- Adrian: a planet lit by Tau Ceti, drawn pixel by pixel ----
+    {
+      const R = adrian.r
+      const cx = Math.round(adrian.x)
+      const cy = Math.round(adrian.y)
+      // direction to Tau Ceti, which lights the planet
+      const lx0 = sun.x - adrian.x
+      const ly0 = sun.y - adrian.y
+      const ll = Math.hypot(lx0, ly0) || 1
+      const lx = lx0 / ll
+      const ly = ly0 / ll
+      const reach = Math.ceil(R + 2)
+      for (let py = -reach; py <= reach; py += 1) {
+        for (let px = -reach; px <= reach; px += 1) {
+          const d = Math.hypot(px, py)
+          if (d <= R) {
+            // sphere normal, then how much light it gets from Tau Ceti
+            const nz = Math.sqrt(Math.max(0, 1 - (d / R) ** 2))
+            const light = Math.max(0, (px / R) * lx + (py / R) * ly + nz * 0.35)
+            // soft cloud bands across the planet, drifting slowly
+            const band = 0.5 + 0.5 * Math.sin((py / R) * 5.5 + Math.sin((px / R) * 2 + t * 0.15) * 0.8)
+            const base = band > 0.62 ? C.adrianCloud : C.adrian
+            const k = Math.min(1, 0.12 + light * 0.95)
+            ctx.fillStyle = rgba([0, 1, 2].map((j) => Math.round(C.adrianNight[j] + (base[j] - C.adrianNight[j]) * k)), 1)
+            ctx.fillRect(cx + px, cy + py, 1, 1)
+          } else if (d <= R + 1.6) {
+            // the atmosphere: a thin glowing rim, brightest on the lit side
+            const lit = Math.max(0, (px / d) * lx + (py / d) * ly)
+            ctx.fillStyle = rgba(C.air, 0.12 + 0.5 * lit)
+            ctx.fillRect(cx + px, cy + py, 1, 1)
+          }
+        }
+      }
+    }
 
     // ---- the Petrova line: Astrophage migrating, pulled by the cursor ----
     for (const p of astrophage) {
