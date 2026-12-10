@@ -34,13 +34,13 @@ empty space releases a burst of light. Clicks on links, buttons and images are
 left alone. The scene is faded out behind the text; on phones only the stars
 and the rocket are drawn.
 
-Under the home page intro, Rocky walks along a faint ground line, animated
-from a six-frame walk cycle in each direction (`public/media/rocky-walk-px.png`,
-cut out of a sprite sheet and redrawn at the scene's chunky pixel size; the
-high-resolution cut-out is in `archive/rocky/`). Click
-him and he answers in his musical language (an ocarina-like voice with low hums
-and clucks, after how the film's sound designers built it), and what he said
-appears as hex bytes you can click to decrypt.
+Under the home page intro, Flint, a rock-shelled alien, walks along a faint
+ground line, animated from a six-frame walk cycle in each direction
+(`public/media/flint-walk.png`, drawn at the scene's chunky pixel size; the
+high-resolution cut-out is in `archive/flint/`). Click him and he answers in
+his musical language (an ocarina-like voice with low hums and clucks), and what
+he said appears as hex bytes you can click to decrypt: one of about fifty
+original lines, mostly security and space jokes.
 
 The email starts ROT13-encoded and
 decrypts when clicked. Animations stop when the visitor prefers reduced motion.
@@ -100,7 +100,7 @@ src/
   components/
     Layout.jsx              Header (padlock + nav), footer.
     Sprite.jsx              Draws a sprite from sprites.js as crisp SVG squares.
-    Rocky.jsx               Rocky under the home page intro: walks (sprite sheet), talks, sends hex.
+    Flint.jsx               Flint under the home page intro: walks (sprite sheet), talks, sends hex.
     Background.jsx          Pixel canvas: Gargantua, Tau Ceti, the Petrova line, Adrian, the rocket.
     PageHead.jsx            Sprite and glitching title at the top of each page.
     Decrypt.jsx             Scrambled text that settles into place.

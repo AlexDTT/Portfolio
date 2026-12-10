@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import Decrypt from './Decrypt.jsx'
-import './Rocky.css'
+import './Flint.css'
 
 // The walk cycle: a sprite sheet with six frames per row, walking left on the
 // top row and walking right on the bottom row, drawn at the same chunky pixel
-// size as the rest of the scene (public/media/rocky-walk-px.png, 30x27 per frame).
-const SHEET = `${import.meta.env.BASE_URL}media/rocky-walk-px.png`
+// size as the rest of the scene (public/media/flint-walk.png, 30x27 per frame).
+const SHEET = `${import.meta.env.BASE_URL}media/flint-walk.png`
 const FRAMES = 6
 const bodyWidth = (el) => el?.offsetWidth ?? 90
 const SPEED = 24 // px per second while walking
@@ -15,49 +15,68 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 const rand = (min, max) => min + Math.random() * (max - min)
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
-// What Rocky says, sent as hex. Click the bytes to decrypt them.
-// Short lines he says in the book, then new ones in his way of talking (no
-// articles, tripled words for emphasis, "question" at the end of a question).
+// What Flint says, sent as hex. Click the bytes to decrypt them.
+// He talks simply: no articles, tripled words for emphasis and "question"
+// at the end of a question. All original lines, many of them jokes.
 const MESSAGES = [
-  // from the book
-  'Fist my bump.',
-  'You are friend now.',
-  'I am scary space monster.',
-  'You are leaky space blob.',
-  'Usually you not stupid.',
-  'Why stupid, question?',
-  'Good plan.',
-  'Good. Proud.',
-  'Humans strange.',
-  'Check tanks!',
-  'Celebration!',
-  'Life is reason!',
-  'Want want want.',
-  'Yeah, I know.',
-  'We go save homeworlds now.',
-  // in his style, about this site
+  // security jokes
+  'Why hacker cross road, question? Other side not validated.',
+  "Knock knock. Who there, question? ' OR 1=1 --",
+  'I tell UDP joke. Maybe you get it. Maybe not.',
+  'I tell TCP joke. You get it. You acknowledge. I tell again.',
+  'There are 10 kinds of friend. Binary and not.',
+  "Password is 'password'. Bad bad bad.",
   'Cookie say admin. Server believe. Stupid stupid stupid.',
-  'Password in page source. Bad bad bad.',
-  'No trust client. Never.',
-  'Sanitize input, friend.',
-  'Natas level 18 hard, question?',
-  'Alex find bug. Happy happy happy.',
-  'Every lock open. Need time.',
-  'I am not bug. I am friend.',
+  'No trust client. Never never never.',
+  'Sanitize input, friend. Always.',
+  'Patch Tuesday. Panic Wednesday.',
+  'I try admin admin. It work. Humans strange.',
+  'Two-factor good. I have five legs. Five factors.',
+  'Root access, question? I am rock. Always root.',
+  'Email say I win prize. I am alien. Suspicious.',
+  'Captcha ask: are you robot, question? I am rock. I click no.',
+  'Hash is one way. Like my trip here.',
+  'Encrypt everything. Even this sentence.',
+  'Bug in production. Not me. Different bug.',
+  'Rate limit. I wait. I am very patient rock.',
+  'Error 418. I am not teapot. I am rock.',
+  'Have you try turning planet off and on, question?',
+  'Works on my planet.',
+  'Firewall is wall made of fire. Good name. Scary.',
+  'Every lock open. Need time. Lots of time.',
+  // space jokes
   'Gargantua eat rocket. Sad sad sad.',
-  'Payload go wrong way. Your fault.',
-  'Tau Ceti safe. Astrophage no eat.',
-  'You click Rocky. Why, question?',
-  'Rocky also break things. Is engineering.',
-  'Download CV, question? Good plan.',
+  'Black hole is null0 of space.',
+  'Payload go wrong way. Your fault, not physics.',
+  'Tau Ceti warm. Good good good.',
+  'How astronaut plan party, question? They planet.',
+  'Space has no air. Also no wifi. Worse.',
+  'Light take years to arrive. Like my emails.',
+  'Orbit is falling and missing. Very good trick.',
+  'I wave at star. Star not wave back. Rude.',
+  // about me, Alex and the site
+  'I am not bug. I am friend.',
+  'You click me. Why, question?',
+  'Stop click. I have feelings. Five of them.',
+  'I walk left. I walk right. Is cardio.',
+  'I have no eyes. I read source code by sound.',
+  'I talk in music. Is not singing. Is talking.',
   'Hire Alex. Is good human.',
-  'Hex is easy. You decode fast.',
-  'You read write-ups, question? Amaze.',
-  'Sleep, Alex. I watch.',
+  'Download CV, question? Good plan.',
+  'Natas level 18 hard, question? Alex try try try.',
+  'Alex find bug. Happy happy happy.',
+  'Alex break thing. Then fix thing. Is engineer.',
+  'Alex play guitar. I also make chords. Is how I talk.',
+  'Metal music loud. Shell vibrate. I like.',
+  'Football, question? Five legs. I am goalkeeper.',
+  'Homelab is small universe. Alex is boss of it.',
+  'You read write-ups, question? Smart human.',
+  'Hex is easy. You decode fast. Good good good.',
+  'Sleep, human. I watch stars.',
 ]
 const toHex = (text) => [...new TextEncoder().encode(text)].map((b) => b.toString(16).padStart(2, '0')).join(' ')
 
-// Rocky's voice, after how the film's sound designers built it: no electronic
+// Flint's voice, inspired by how film sound designers have built alien voices: no electronic
 // beeps but organic, musical sounds. The main voice is a breathy ocarina
 // playing short phrases in eighth and quarter notes; low notes are a wobbly,
 // whale-like hum (they used a water jug and humpback whales); bird-like clucks
@@ -227,10 +246,10 @@ function speak() {
   return time - begin + 0.2
 }
 
-// Rocky (from Project Hail Mary) wanders along a line under the intro: walks,
+// Flint, a rock-shelled alien, wanders along a line under the intro: walks,
 // stops for a moment, sometimes turns round, and stops when hovered. Click
 // him and he answers in his musical language, with notes floating up.
-export default function Rocky() {
+export default function Flint() {
   const track = useRef(null)
   const body = useRef(null)
   const state = useRef({ x: 40, dir: 1, walked: 0, pauseUntil: 0, nextPause: 0, hovered: false })
@@ -310,20 +329,20 @@ export default function Rocky() {
   }
 
   return (
-    <div className="rocky" ref={track}>
+    <div className="flint" ref={track}>
       {message && (
         <button
           key={message.id}
           type="button"
-          className={'rocky__msg' + (message.open ? ' is-open' : '')}
+          className={'flint__msg' + (message.open ? ' is-open' : '')}
           style={{ left: Math.max(0, message.x - 90) }}
           onClick={decrypt}
           title={message.open ? undefined : 'click to decrypt'}
-          aria-label={message.open ? `Rocky says: ${message.plain}` : 'Encrypted message from Rocky, click to decrypt'}
+          aria-label={message.open ? `Flint says: ${message.plain}` : 'Encrypted message from Flint, click to decrypt'}
         >
           {message.open ? (
             <>
-              rocky: <Decrypt text={message.plain} from={message.cipher} duration={700} />
+              flint: <Decrypt text={message.plain} from={message.cipher} duration={700} />
             </>
           ) : (
             <>
@@ -333,7 +352,7 @@ export default function Rocky() {
         </button>
       )}
       {notes.map((n) => (
-        <span key={n.id} className="rocky__notes" style={{ left: n.x }} aria-hidden="true">
+        <span key={n.id} className="flint__notes" style={{ left: n.x }} aria-hidden="true">
           {n.glyphs.map((g, i) => (
             <span key={i} style={{ animationDelay: `${i * 0.12}s` }}>
               {g}
@@ -344,7 +363,7 @@ export default function Rocky() {
       <button
         ref={body}
         type="button"
-        className="rocky__body"
+        className="flint__body"
         onClick={talk}
         onMouseEnter={() => {
           state.current.hovered = true
@@ -352,11 +371,11 @@ export default function Rocky() {
         onMouseLeave={() => {
           state.current.hovered = false
         }}
-        aria-label="Say hi to Rocky"
-        title="say hi to rocky"
+        aria-label="Say hi to Flint"
+        title="say hi to flint"
       >
         <span
-          className="rocky__sprite"
+          className="flint__sprite"
           style={{ '--sheet': `url(${SHEET})`, '--frame': frame, '--row': row }}
           aria-hidden="true"
         />

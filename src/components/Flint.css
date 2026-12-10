@@ -1,11 +1,11 @@
-.rocky {
+.flint {
   position: relative;
   height: 110px;
   margin-top: 28px;
 }
 
 /* the ground he walks on: a faint line that fades out at both ends */
-.rocky::after {
+.flint::after {
   content: '';
   position: absolute;
   left: 0;
@@ -15,7 +15,7 @@
   background: linear-gradient(90deg, transparent, var(--rule) 15%, var(--rule) 85%, transparent);
 }
 
-.rocky__body {
+.flint__body {
   position: absolute;
   z-index: 1;
   left: 0;
@@ -24,7 +24,7 @@
 }
 
 /* a soft shadow under his feet */
-.rocky__body::before {
+.flint__body::before {
   content: '';
   position: absolute;
   left: 12%;
@@ -35,8 +35,8 @@
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent);
 }
 
-/* one frame of the walk sheet; --frame and --row are set from Rocky.jsx */
-.rocky__sprite {
+/* one frame of the walk sheet; --frame and --row are set from Flint.jsx */
+.flint__sprite {
   --s: 90px; /* frame width: 30 sprite pixels at 3px each, like the scene */
   --h: calc(var(--s) * 0.9); /* frame height (the sheet's frames are 30x27) */
   display: block;
@@ -49,12 +49,12 @@
   image-rendering: pixelated;
 }
 
-.rocky__body:hover .rocky__sprite {
+.flint__body:hover .flint__sprite {
   filter: drop-shadow(0 0 4px var(--accent));
 }
 
-/* notes floating up from Rocky when he talks */
-.rocky__notes {
+/* notes floating up from Flint when he talks */
+.flint__notes {
   position: absolute;
   bottom: 50px;
   display: flex;
@@ -65,13 +65,13 @@
   color: var(--accent);
 }
 
-.rocky__notes span {
+.flint__notes span {
   display: inline-block;
   opacity: 0;
-  animation: rocky-note 1.3s ease-out forwards;
+  animation: flint-note 1.3s ease-out forwards;
 }
 
-@keyframes rocky-note {
+@keyframes flint-note {
   0% {
     opacity: 0;
     transform: translateY(6px);
@@ -85,8 +85,8 @@
   }
 }
 
-/* what Rocky said, in hex until clicked */
-.rocky__msg {
+/* what Flint said, in hex until clicked */
+.flint__msg {
   position: absolute;
   top: -6px;
   max-width: calc(100% - 10px);
@@ -101,17 +101,17 @@
   text-overflow: ellipsis;
 }
 
-.rocky__msg:hover {
+.flint__msg:hover {
   border-color: var(--accent-deep);
   color: var(--ink);
 }
 
-.rocky__msg.is-open {
+.flint__msg.is-open {
   color: var(--accent);
 }
 
 @media (max-width: 560px) {
-  .rocky__sprite {
+  .flint__sprite {
     --s: 60px; /* 2px per sprite pixel on phones */
   }
 }

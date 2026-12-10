@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Rocky from '../components/Rocky.jsx'
+import Flint from '../components/Flint.jsx'
 import EmailReveal from '../components/EmailReveal.jsx'
 import Sprite from '../components/Sprite.jsx'
 import { about, profile, writeups } from '../data.js'
@@ -70,7 +70,7 @@ export default function Home() {
         · <EmailReveal />
       </p>
 
-      <Rocky />
+      <Flint />
     </section>
   )
 }
