@@ -195,13 +195,13 @@ function setup(w, h) {
     y: h * 0.42,
     r: Math.max(6, Math.min(w, h) * 0.04),
   }
-  const gargDisk = Array.from({ length: 220 }, () => {
+  const gargDisk = Array.from({ length: 420 }, () => {
     const radius = rand(garg.r * 1.35, garg.r * 3.4)
     return {
       angle: rand(0, Math.PI * 2),
       radius,
       speed: (garg.r * 3) / radius,
-      jitter: rand(-0.6, 0.6),
+      jitter: rand(-0.35, 0.35),
     }
   })
   const line = {
@@ -326,30 +326,49 @@ function draw(ctx, w, h, world, t, dt) {
         1,
       )
     }
-    // the lensed halo: the back of the disk bent over the top and under the bottom
-    const haloSteps = Math.round(garg.r * 9)
-    for (let k = 0; k < haloSteps; k += 1) {
-      const a = (k / haloSteps) * Math.PI * 2
-      const vertical = Math.abs(Math.sin(a)) // brightest straight above and below
-      const side = 0.65 + 0.35 * -Math.cos(a) // left side brighter
-      for (const ring of [1.12, 1.28]) {
-        const shimmer = 0.75 + 0.25 * Math.sin(t * 2 + k * 0.7 + ring * 5)
-        const alpha = (ring === 1.12 ? 0.9 : 0.45) * (0.25 + 0.75 * vertical) * side * shimmer
-        ctx.fillStyle = rgba(ring === 1.12 ? C.diskHot : C.diskWarm, alpha)
-        ctx.fillRect(
-          Math.round(garg.x + Math.cos(a) * garg.r * ring),
-          Math.round(garg.y + Math.sin(a) * garg.r * ring),
-          1,
-          1,
-        )
+    // drawn pixel by pixel so it stays crisp
+    const gr = garg.r
+    const gx0 = Math.round(garg.x)
+    const gy0 = Math.round(garg.y)
+    // the lensed light: the back of the disk bent over the top (broad and
+    // bright) and under the bottom (thin), plus a soft dithered glow around it
+    const glowReach = Math.ceil(gr * 2.3)
+    for (let py = -glowReach; py <= glowReach; py += 1) {
+      for (let px = -glowReach; px <= glowReach; px += 1) {
+        const d = Math.hypot(px, py)
+        if (d <= gr) continue
+        const up = -py / d // 1 straight above, -1 straight below
+        const side = 0.7 + 0.3 * (-px / d) // the left side (coming towards us) is brighter
+        const ringWidth = up > 0 ? gr * (0.1 + 0.26 * up * up) : gr * (0.08 + 0.08 * up * up)
+        const inRing = d - gr
+        if (inRing <= ringWidth) {
+          const core = 1 - inRing / (ringWidth + 0.01)
+          const shimmer = 0.85 + 0.15 * Math.sin(t * 2 + px * 0.9 + py * 0.7)
+          const strength = (up > 0 ? 0.8 + 0.2 * up : 0.6 + 0.2 * -up) * side * shimmer
+          ctx.fillStyle = rgba(core > 0.45 ? C.diskHot : C.diskWarm, Math.min(1, strength * (0.65 + 0.35 * core)))
+          ctx.fillRect(gx0 + px, gy0 + py, 1, 1)
+        } else if (d < gr * 2.3) {
+          const fade = 1 - (d - gr) / (gr * 1.3)
+          if (fade <= 0 || (px + py) % 2 !== 0) continue
+          ctx.fillStyle = rgba(C.diskWarm, 0.08 * fade * fade * side)
+          ctx.fillRect(gx0 + px, gy0 + py, 1, 1)
+        }
       }
     }
-    // the hole itself
+    // the shadow itself: a crisp black disc
     ctx.fillStyle = rgba(C.hole, 1)
-    ctx.beginPath()
-    ctx.arc(garg.x, garg.y, garg.r, 0, Math.PI * 2)
-    ctx.fill()
-    // the near half of the disk, crossing in front of the hole
+    for (let py = -Math.ceil(gr); py <= Math.ceil(gr); py += 1) {
+      const half = Math.floor(Math.sqrt(Math.max(0, gr * gr - py * py)))
+      ctx.fillRect(gx0 - half, gy0 + py, half * 2 + 1, 1)
+    }
+    // the photon ring: a thin, white-hot edge, brightest on the left
+    const ringSteps = Math.round(gr * 8)
+    for (let k = 0; k < ringSteps; k += 1) {
+      const a = (k / ringSteps) * Math.PI * 2
+      ctx.fillStyle = rgba(C.diskHot, 0.45 + 0.4 * (0.5 - 0.5 * Math.cos(a + Math.PI)))
+      ctx.fillRect(Math.round(gx0 + Math.cos(a) * (gr + 0.5)), Math.round(gy0 + Math.sin(a) * (gr + 0.5)), 1, 1)
+    }
+    // the near half of the disk, crossing in front of the shadow
     for (const q of gargDisk) {
       const sin = Math.sin(q.angle)
       if (sin <= 0) continue
@@ -362,9 +381,19 @@ function draw(ctx, w, h, world, t, dt) {
         1,
       )
     }
-    // the bright band straight across the middle
-    ctx.fillStyle = rgba(C.diskHot, 0.8)
-    ctx.fillRect(Math.round(garg.x - garg.r * 1.4), Math.round(garg.y), Math.round(garg.r * 2.8), 1)
+    // the bright band of the disk straight across the middle, fading out
+    // towards the ends and brighter on the left
+    const bandReach = Math.round(gr * 3.4)
+    for (let px = -bandReach; px <= bandReach; px += 1) {
+      const along = 1 - Math.abs(px) / bandReach
+      const doppler = 0.6 + 0.4 * (-px / bandReach)
+      ctx.fillStyle = rgba(along > 0.45 ? C.diskHot : C.diskWarm, Math.min(1, 0.45 + 0.6 * along * doppler))
+      ctx.fillRect(gx0 + px, gy0, 1, 1)
+      if (along > 0.35) {
+        ctx.fillStyle = rgba(C.diskWarm, 0.35 * along * doppler)
+        ctx.fillRect(gx0 + px, gy0 + 1, 1, 1)
+      }
+    }
 
     // ---- Adrian ----
     ctx.fillStyle = rgba(C.air, 0.25)
@@ -440,26 +469,46 @@ function draw(ctx, w, h, world, t, dt) {
       world.hint = null
     }
 
-    // ---- Tau Ceti ----
-    const flicker = 0.5 + 0.5 * Math.sin(t * 2.1)
-    for (let k = 0; k < 16; k += 1) {
-      const a = (k / 16) * Math.PI * 2 + t * 0.15
-      const reach = sun.r * (1.5 + 0.35 * Math.sin(t * 1.7 + k * 1.3))
-      ctx.fillStyle = rgba(C.sunEdge, 0.25 + 0.2 * flicker)
-      ctx.fillRect(Math.round(sun.x + Math.cos(a) * reach), Math.round(sun.y + Math.sin(a) * reach), 1, 1)
+    // ---- Tau Ceti: drawn pixel by pixel so it stays crisp ----
+    {
+      const R = sun.r
+      const cx = Math.round(sun.x)
+      const cy = Math.round(sun.y)
+      const reach = Math.ceil(R * 2.8)
+      for (let py = -reach; py <= reach; py += 1) {
+        for (let px = -reach; px <= reach; px += 1) {
+          const d = Math.hypot(px, py)
+          if (d <= R) {
+            // the disc: darker and redder towards the edge (limb darkening),
+            // with a slowly boiling surface
+            const mu = Math.sqrt(Math.max(0, 1 - (d / R) ** 2))
+            const boil = 0.06 * Math.sin(t * 1.3 + px * 2.1 + py * 3.7) * Math.sin(t * 0.7 + px * 1.3 - py * 1.9)
+            const k = Math.min(1, Math.max(0, mu + boil))
+            const from = k > 0.55 ? C.sun : C.sunEdge
+            const to = k > 0.55 ? C.sunCore : C.sun
+            const m = k > 0.55 ? (k - 0.55) / 0.45 : k / 0.55
+            ctx.fillStyle = rgba([0, 1, 2].map((j) => Math.round(from[j] + (to[j] - from[j]) * m)), 1)
+            ctx.fillRect(cx + px, cy + py, 1, 1)
+          } else if (d <= R * 2.8) {
+            // the corona: a soft glow made of dithered pixels
+            const fade = 1 - (d - R) / (R * 1.8)
+            if (fade <= 0) continue
+            const dither = (px + py) % 2 === 0 ? 1 : 0.55
+            ctx.fillStyle = rgba(C.sunEdge, 0.32 * fade * fade * dither)
+            ctx.fillRect(cx + px, cy + py, 1, 1)
+          }
+        }
+      }
+      // a few faint rays, turning slowly
+      for (let k = 0; k < 6; k += 1) {
+        const a = (k / 6) * Math.PI * 2 + t * 0.05
+        const length = R * (2.2 + 0.5 * Math.sin(t * 0.9 + k * 2))
+        for (let r = R * 1.3; r < length; r += 1) {
+          ctx.fillStyle = rgba(C.sunEdge, 0.3 * (1 - (r - R) / (length - R)))
+          ctx.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), 1, 1)
+        }
+      }
     }
-    ctx.fillStyle = rgba(C.sunEdge, 0.5)
-    ctx.beginPath()
-    ctx.arc(sun.x, sun.y, sun.r + 1, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = rgba(C.sun, 1)
-    ctx.beginPath()
-    ctx.arc(sun.x, sun.y, sun.r, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = rgba(C.sunCore, 1)
-    ctx.beginPath()
-    ctx.arc(sun.x - sun.r * 0.25, sun.y - sun.r * 0.25, sun.r * 0.5, 0, Math.PI * 2)
-    ctx.fill()
   }
 
   // ---- the Hail Mary: flies in from the right and feels Gargantua's pull ----
