@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Decrypt from "./Decrypt.jsx";
-import Sprite from "./Sprite.jsx";
 import "./Flint.css";
 
-// The walk cycle: a sprite sheet with six frames per row, walking left on the
-// top row and walking right on the bottom row, drawn at the same chunky pixel
-// size as the rest of the scene (public/media/flint-walk.png, 30x27 per frame).
-const SHEET = `${import.meta.env.BASE_URL}media/flint-walk.png`;
-const FRAMES = 6;
+// Flint hanging from the padlock logo: a sprite sheet of 35x40-pixel frames,
+// six per row (public/media/flint-lock.png): row 0 picking the lock until it
+// pops open, row 1 fixing it until it clicks shut, row 2 idle moves (swinging,
+// tapping, celebrating). Shown at 2 screen pixels per sprite pixel.
+const SHEET = `${import.meta.env.BASE_URL}media/flint-lock.png`;
+const PICK = 0;
+const FIX = 1;
+const IDLE = 2;
 
 const reducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -268,57 +270,49 @@ function speak() {
   return time - begin + 0.2;
 }
 
-// The logo with Flint beside it, picking the lock. Most of the time the
-// padlock is open, as in the logo. Every few seconds the shackle snaps shut,
-// Flint gets to work on it, and after a moment it pops open again with a
-// spark. Click him and he answers in his musical language, with notes
-// floating up and a hex message you can decrypt.
+// The animation, as steps of [row, frame, milliseconds].
+const swing = () => {
+  const steps = []
+  const loops = 3 + Math.floor(Math.random() * 3)
+  for (let i = 0; i < loops; i += 1) {
+    steps.push([IDLE, 0, 280], [IDLE, 1, 280], [IDLE, 2, 280], [IDLE, 1, 280])
+    if (Math.random() < 0.35) steps.push([IDLE, 3, 260], [IDLE, 5, 220], [IDLE, 3, 260])
+  }
+  return steps
+}
+const pickAndFix = () => [
+  ...[0, 1, 2, 3, 4].map((f) => [PICK, f, 240]),
+  [PICK, 5, 1300], // open!
+  [IDLE, 4, 900], // celebrate
+  ...[0, 1, 2, 3].map((f) => [FIX, f, 260]),
+  [FIX, 4, 500], // click: shut again
+  [FIX, 5, 400],
+]
+
+// The logo: the padlock hanging from its hook, with Flint hanging from it.
+// He swings and taps for a while, picks the lock until it pops open,
+// celebrates, then fixes it shut again. The lock links home; click Flint and
+// he answers in his musical language, with notes floating up and a hex
+// message you can decrypt.
 export default function LockFlint({ label }) {
-  const [open, setOpen] = useState(true);
-  const [working, setWorking] = useState(false);
-  const [spark, setSpark] = useState(false);
-  const [frame, setFrame] = useState(0);
+  const [pose, setPose] = useState([IDLE, 5]);
   const [notes, setNotes] = useState([]);
   const [message, setMessage] = useState(null);
   const hideMessage = useRef(null);
 
-  // the lock cycle: open, snaps shut, picked, pops open
   useEffect(() => {
     if (reducedMotion()) return undefined;
     let timer;
-    const later = (ms, fn) => {
-      timer = window.setTimeout(fn, ms);
+    let steps = [];
+    const next = () => {
+      if (!steps.length) steps = [...swing(), ...pickAndFix()];
+      const [row, frame, ms] = steps.shift();
+      setPose([row, frame]);
+      timer = window.setTimeout(next, ms);
     };
-    const cycle = () => {
-      later(rand(5000, 9000), () => {
-        setOpen(false);
-        later(400, () => {
-          setWorking(true);
-          later(rand(2500, 4500), () => {
-            setWorking(false);
-            setOpen(true);
-            setSpark(true);
-            later(700, () => {
-              setSpark(false);
-              cycle();
-            });
-          });
-        });
-      });
-    };
-    cycle();
+    next();
     return () => window.clearTimeout(timer);
   }, []);
-
-  // while working, run through his frames to look busy at the lock
-  useEffect(() => {
-    if (!working) {
-      setFrame(0);
-      return undefined;
-    }
-    const id = window.setInterval(() => setFrame((f) => (f + 1) % FRAMES), 130);
-    return () => window.clearInterval(id);
-  }, [working]);
 
   useEffect(() => () => window.clearTimeout(hideMessage.current), []);
 
@@ -345,18 +339,19 @@ export default function LockFlint({ label }) {
 
   return (
     <span className="lockflint">
+      <span
+        className="lockflint__sprite"
+        style={{ "--sheet": `url(${SHEET})`, "--frame": pose[1], "--row": pose[0] }}
+        aria-hidden="true"
+      />
+      <Link className="site-logo lockflint__logo" to="/" aria-label={label} />
       <button
         type="button"
-        className={"lockflint__flint" + (working ? " is-working" : "")}
+        className="lockflint__flint"
         onClick={talk}
         aria-label="Say hi to Flint"
         title="say hi to flint"
       >
-        <span
-          className="lockflint__sprite"
-          style={{ "--sheet": `url(${SHEET})`, "--frame": frame, "--row": 1 }}
-          aria-hidden="true"
-        />
         {notes.map((n) => (
           <span key={n.id} className="lockflint__notes" aria-hidden="true">
             {n.glyphs.map((g, i) => (
@@ -367,15 +362,6 @@ export default function LockFlint({ label }) {
           </span>
         ))}
       </button>
-
-      <Link className="site-logo" to="/" aria-label={label}>
-        <Sprite name={open ? "lock" : "lockClosed"} px={2} />
-        {spark && (
-          <span className="lockflint__spark" aria-hidden="true">
-            ✦
-          </span>
-        )}
-      </Link>
 
       {message && (
         <button

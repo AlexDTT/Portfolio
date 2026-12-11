@@ -586,9 +586,23 @@ export default function Background() {
         hc.style.display = 'none'
         return
       }
+      const r = world.garg.r
+      // keep clear of the content column: slide left into the margin (even
+      // partly off-screen), and hide if there is no room at all
+      const content = document.querySelector('.wrap')
+      if (content) {
+        const contentLeft = (content.getBoundingClientRect().left + 16) / SCALE
+        const reach = r * 3.9 // the disk's half-width, glow included
+        const home = w * 0.12
+        world.garg.x = Math.min(home, contentLeft - reach)
+        if (world.garg.x < r * 1.2) {
+          world.garg.x = -999 // out of the way, for the lensing too
+          hc.style.display = 'none'
+          return
+        }
+      }
       // drawn at the same pixel size as the rest of the scene (one canvas
       // pixel per SCALE screen pixels), then scaled up with hard edges
-      const r = world.garg.r
       const boxW = Math.ceil(r * 8)
       const boxH = Math.ceil(r * 7)
       if (hc.width !== boxW || hc.height !== boxH) {
