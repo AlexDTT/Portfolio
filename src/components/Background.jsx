@@ -158,7 +158,8 @@ function drawGargantuaSmooth(ctx, cx, cy, r, t, unit = 1) {
   ctx.save()
   // a soft warm glow
   const glow = ctx.createRadialGradient(cx, cy, r, cx, cy, r * 3.4)
-  glow.addColorStop(0, 'rgba(255, 160, 70, 0.28)')
+  const pulse = 0.9 + 0.1 * Math.sin(t * 0.8)
+  glow.addColorStop(0, `rgba(255, 160, 70, ${0.28 * pulse})`)
   glow.addColorStop(1, 'rgba(255, 120, 40, 0)')
   ctx.fillStyle = glow
   ctx.fillRect(cx - r * 4, cy - r * 3.5, r * 8, r * 7)
@@ -188,7 +189,7 @@ function drawGargantuaSmooth(ctx, cx, cy, r, t, unit = 1) {
   ctx.arc(cx, cy, r * 1.12, 0, Math.PI * 2)
   ctx.fill()
   ctx.filter = `blur(${0.6 * unit}px)`
-  ctx.strokeStyle = 'rgba(255, 226, 170, 0.9)'
+  ctx.strokeStyle = `rgba(255, 226, 170, ${0.75 + 0.2 * Math.sin(t * 1.3)})`
   ctx.lineWidth = Math.max(unit, r * 0.04)
   ctx.beginPath()
   ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2)
@@ -206,11 +207,56 @@ function drawGargantuaSmooth(ctx, cx, cy, r, t, unit = 1) {
   // keep a thin dark line where the disk meets the shadow's middle
   ctx.filter = 'none'
 
+  // the halo swirls: bright streaks sliding round the light bent over the
+  // top and under the bottom
+  ctx.filter = `blur(${0.8 * unit}px)`
+  ctx.lineCap = 'round'
+  for (let k = 0; k < 9; k += 1) {
+    const top = k < 6
+    const rad = r * (top ? 1.25 + (k % 3) * 0.2 : 1.22 + (k % 3) * 0.1)
+    const speed = 0.35 + (k % 3) * 0.12
+    // move round the top half left to right, and the bottom half back
+    const span = Math.PI * 0.9
+    const phase = ((t * speed + k * 0.37) % 1) * span
+    const a0 = top ? Math.PI * 1.05 + phase : Math.PI * 0.95 - phase
+    const fade = Math.sin((phase / span) * Math.PI) // fade in and out at the ends
+    ctx.strokeStyle = `rgba(255, 248, 232, ${(top ? 0.55 : 0.35) * fade})`
+    ctx.lineWidth = Math.max(unit, r * 0.06)
+    ctx.beginPath()
+    ctx.arc(cx, cy, rad, a0, a0 + (top ? 0.35 : -0.25), !top)
+    ctx.stroke()
+  }
+
+  // hot spots orbiting in the disk: faster near the middle, bright on the near
+  // side and dimmed as they pass behind
+  for (let k = 0; k < 6; k += 1) {
+    const rad = diskIn + ((k + 0.6) / 6.4) * (diskOut - diskIn)
+    const speed = 1.6 * Math.pow(diskIn / rad, 1.5) // Kepler: inner orbits are faster
+    const angle = t * speed + k * 2.1
+    const x = cx + Math.cos(angle) * rad
+    const y = cy + Math.sin(angle) * rad * flat
+    const near = Math.sin(angle) > 0
+    // behind the shadow: hidden
+    if (!near && Math.hypot(x - cx, y - cy) < r * 1.12) continue
+    const size = r * (0.32 - k * 0.025)
+    const g = ctx.createRadialGradient(x, y, 0, x, y, size)
+    const alpha = near ? 0.85 : 0.35
+    g.addColorStop(0, `rgba(255, 250, 238, ${alpha})`)
+    g.addColorStop(0.5, `rgba(255, 200, 120, ${alpha * 0.5})`)
+    g.addColorStop(1, 'rgba(255, 150, 60, 0)')
+    ctx.filter = 'none'
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.ellipse(x, y, size * 1.8, size * 0.6, 0, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
   // faint streaks orbiting in the disk
+  ctx.filter = 'none'
   ctx.lineWidth = unit
   for (let k = 0; k < 7; k += 1) {
     const rad = diskIn + ((k + 0.5) / 7) * (diskOut - diskIn)
-    const a0 = (t * (0.6 - k * 0.06) + k * 1.7) % (Math.PI * 2)
+    const a0 = (t * 1.2 * Math.pow(diskIn / rad, 1.5) + k * 1.7) % (Math.PI * 2)
     ctx.strokeStyle = `rgba(255, 245, 225, ${0.35 - k * 0.03})`
     ctx.beginPath()
     ctx.ellipse(cx, cy, rad, rad * flat, 0, a0, a0 + 0.5)
