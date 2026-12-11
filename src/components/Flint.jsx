@@ -457,7 +457,8 @@ export default function SpaceFlint() {
     const b = el.current.getBoundingClientRect();
     const left = Math.max(8, Math.min(b.left, window.innerWidth - 440));
     const top = Math.min(b.bottom + 6, window.innerHeight - 140);
-    setMessage({ id, plain, cipher: encipher(plain), open: false, left, top });
+    // his name goes through the cipher too, so the whole line is a message from someone
+    setMessage({ id, plain, cipher: encipher(`flint: ${plain}`), open: false, left, top });
     window.clearTimeout(hideMessage.current);
     hideMessage.current = window.setTimeout(() => setMessage(null), 7000);
   };
@@ -506,7 +507,7 @@ export default function SpaceFlint() {
         >
           {message.open ? (
             <>
-              flint: <Decrypt text={message.plain} from={message.cipher} duration={700} />
+              <Decrypt text={`flint: ${message.plain}`} from={message.cipher} duration={800} />
             </>
           ) : (
             <>
