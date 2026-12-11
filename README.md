@@ -34,10 +34,10 @@ left alone. The scene is faded out behind the text; on phones only the stars
 are drawn.
 
 The logo is a blue padlock on a hook with Flint, a rock-shelled alien, hanging
-from it (`public/media/flint-lock.png`, 18 frames cut from a sprite sheet and
-drawn at the site's pixel size). He swings and taps for a while, picks the lock
-until it pops open, celebrates, then fixes it shut again. The lock links home.
-Click him and he answers in his musical language (an ocarina-like voice with
+from it (`public/media/flint-lock.png`, 4 rows of 10 frames cut from a sprite
+sheet and drawn at the site's pixel size: picking, fixing, swinging and
+talking). He hangs for a while, swings around, picks the lock until it clicks
+open, then fixes it shut again. The lock links home. Click him and he answers in his musical language (an ocarina-like voice with
 low hums and clucks), and what he said appears as hex bytes you can click to
 decrypt: one of about fifty original lines, mostly security and space jokes.
 Gargantua stays in the left margin, sliding further left or hiding when the

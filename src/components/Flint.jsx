@@ -3,14 +3,15 @@ import { Link } from "react-router-dom";
 import Decrypt from "./Decrypt.jsx";
 import "./Flint.css";
 
-// Flint hanging from the padlock logo: a sprite sheet of 35x40-pixel frames,
-// six per row (public/media/flint-lock.png): row 0 picking the lock until it
-// pops open, row 1 fixing it until it clicks shut, row 2 idle moves (swinging,
-// tapping, celebrating). Shown at 2 screen pixels per sprite pixel.
+// Flint hanging from the padlock logo: a sprite sheet of 26x40-pixel frames,
+// ten per row (public/media/flint-lock.png): row 0 picking the lock until it
+// clicks open, row 1 fixing it and hanging it back up, row 2 swinging and
+// acrobatics, row 3 talking. Shown at 2 screen pixels per sprite pixel.
 const SHEET = `${import.meta.env.BASE_URL}media/flint-lock.png`;
 const PICK = 0;
 const FIX = 1;
-const IDLE = 2;
+const SWING = 2;
+const TALK = 3;
 
 const reducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -271,23 +272,18 @@ function speak() {
 }
 
 // The animation, as steps of [row, frame, milliseconds].
-const swing = () => {
-  const steps = []
-  const loops = 3 + Math.floor(Math.random() * 3)
-  for (let i = 0; i < loops; i += 1) {
-    steps.push([IDLE, 0, 280], [IDLE, 1, 280], [IDLE, 2, 280], [IDLE, 1, 280])
-    if (Math.random() < 0.35) steps.push([IDLE, 3, 260], [IDLE, 5, 220], [IDLE, 3, 260])
-  }
-  return steps
-}
-const pickAndFix = () => [
-  ...[0, 1, 2, 3, 4].map((f) => [PICK, f, 240]),
-  [PICK, 5, 1300], // open!
-  [IDLE, 4, 900], // celebrate
-  ...[0, 1, 2, 3].map((f) => [FIX, f, 260]),
-  [FIX, 4, 500], // click: shut again
-  [FIX, 5, 400],
-]
+const run = (row, ms, holds = {}) =>
+  Array.from({ length: 10 }, (_, f) => [row, f, holds[f] ?? ms]);
+const hang = (ms) => [[PICK, 0, ms]];
+const routine = () => [
+  ...hang(2000 + Math.random() * 1500),
+  ...run(SWING, 170),
+  ...hang(1500 + Math.random() * 1000),
+  ...run(PICK, 210, { 6: 600, 7: 350, 8: 350 }), // click: it pops open and swings
+  ...hang(1200),
+  ...run(FIX, 210, { 6: 500 }), // repaired, then hung back up
+];
+const talking = () => run(TALK, 190);
 
 // The logo: the padlock hanging from its hook, with Flint hanging from it.
 // He swings and taps for a while, picks the lock until it pops open,
@@ -295,29 +291,36 @@ const pickAndFix = () => [
 // he answers in his musical language, with notes floating up and a hex
 // message you can decrypt.
 export default function LockFlint({ label }) {
-  const [pose, setPose] = useState([IDLE, 5]);
+  const [pose, setPose] = useState([PICK, 0]);
+  const queue = useRef([]);
+  const timer = useRef(null);
+  const step = useRef(null);
   const [notes, setNotes] = useState([]);
   const [message, setMessage] = useState(null);
   const hideMessage = useRef(null);
 
   useEffect(() => {
     if (reducedMotion()) return undefined;
-    let timer;
-    let steps = [];
-    const next = () => {
-      if (!steps.length) steps = [...swing(), ...pickAndFix()];
-      const [row, frame, ms] = steps.shift();
+    step.current = () => {
+      if (!queue.current.length) queue.current = routine();
+      const [row, frame, ms] = queue.current.shift();
       setPose([row, frame]);
-      timer = window.setTimeout(next, ms);
+      timer.current = window.setTimeout(step.current, ms);
     };
-    next();
-    return () => window.clearTimeout(timer);
+    step.current();
+    return () => window.clearTimeout(timer.current);
   }, []);
 
   useEffect(() => () => window.clearTimeout(hideMessage.current), []);
 
   const talk = () => {
     const seconds = speak();
+    // jump into the talking animation, then carry on where he was
+    if (step.current) {
+      window.clearTimeout(timer.current);
+      queue.current = [...talking(), ...hang(600), ...queue.current];
+      step.current();
+    }
     const id = Date.now();
     const count = Math.max(2, Math.min(4, Math.round(seconds / 0.3)));
     setNotes((list) => [
