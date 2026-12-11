@@ -123,9 +123,9 @@ const STAGE_LINES = [
 // Every message goes out under the same cipher: a Caesar shift of 3, as
 // Caesar used it. Letters move three places along the alphabet; everything
 // else stays put, so the decrypt animation lines up letter for letter. The
-// box only says "caesar": working out the shift is the puzzle.
+// box only says "caesar cipher": working out the shift is the puzzle.
 const SHIFT = 3;
-const CIPHER = "caesar";
+const CIPHER = "caesar cipher";
 const encipher = (text) =>
   text.replace(/[a-z]/gi, (ch) => {
     const base = ch <= "Z" ? 65 : 97;
@@ -510,9 +510,8 @@ export default function SpaceFlint() {
             </>
           ) : (
             <>
-              <span className="muted">{CIPHER}:</span>{" "}
               <span className="spaceflint__cipher">{message.cipher}</span>{" "}
-              <span className="muted">(decrypt)</span>
+              <span className="muted">({CIPHER} · decrypt)</span>
             </>
           )}
         </button>
