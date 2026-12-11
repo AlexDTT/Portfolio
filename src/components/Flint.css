@@ -9,13 +9,13 @@
   flex-shrink: 0;
 }
 
-/* one 84x184 frame shown at 47x103, placed so the lock sits in the box */
+/* one 96x160 frame shown at 54x90 (9/16), placed so the lock sits in the box */
 .lockflint__sprite {
-  --s: 47px;
-  --h: 103px;
+  --s: 54px;
+  --h: 90px;
   position: absolute;
-  left: -10px;
-  top: -29px;
+  left: -14px;
+  top: -23px;
   width: var(--s);
   height: var(--h);
   background-image: var(--sheet);
