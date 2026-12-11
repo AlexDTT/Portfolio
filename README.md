@@ -2,8 +2,7 @@
 
 Personal site, built with React + Vite + React Router. Simple on purpose: one
 narrow centred column, everything in JetBrains Mono, blue as the only
-colour. The pixel font (Pixelify Sans) is only for the name; the logo is a
-small pixel padlock that has been opened.
+colour. The logo is a blue padlock with Flint hanging from it.
 
 Pages: me (`/`), experience, projects, write-ups and blog. The home page is just
 the name, a photo, a motto and a few short lines (studies, the Natas level I'm
@@ -63,8 +62,8 @@ The frame is square.
   `<meta>` tag). It is left out of `npm run dev`, which needs inline scripts.
   The only external origins allowed are YouTube's privacy-enhanced embeds and
   thumbnails, loaded when a walkthrough is opened.
-- Fonts are self-hosted from `@fontsource` packages (Pixelify Sans and
-  JetBrains Mono) and there are no trackers. Assets are never inlined as `data:` URLs
+- Fonts are self-hosted from `@fontsource` packages (JetBrains
+  Mono) and there are no trackers. Assets are never inlined as `data:` URLs
   (`build.assetsInlineLimit: 0`), since the CSP only allows fonts from the site.
 - `public/.well-known/security.txt` (RFC 9116) gives a security contact. Renew
   its `Expires` date before it passes.

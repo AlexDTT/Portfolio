@@ -1,10 +1,8 @@
-@import '@fontsource/pixelify-sans/700.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/400-italic.css';
 @import '@fontsource/jetbrains-mono/700.css';
 
-/* Monospace, one accent colour (blue). The pixel font is for the name, the
-   logo, page titles and small labels. The glitch splits text into cyan and
+/* Monospace everywhere, one accent colour (blue). The glitch splits text into cyan and
    violet, both cool tones next to the blue. */
 :root {
   --bg: #0e0d16;
@@ -19,7 +17,6 @@
   --split: #9b7bff;
   --split-2: #3ee6d2;
 
-  --pixel: 'Pixelify Sans', ui-monospace, monospace;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --text: var(--mono);
 
@@ -195,8 +192,7 @@ td {
 .page-head__label,
 .me__label {
   margin: 0 0 8px;
-  font-family: var(--pixel);
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -210,7 +206,7 @@ td {
 }
 
 .page-head h1 {
-  font-family: var(--pixel);
+  letter-spacing: -0.02em;
   font-size: clamp(30px, 4.5vw, 40px);
   line-height: 1.1;
 }
