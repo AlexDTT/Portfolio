@@ -50,30 +50,38 @@ const rand = (min, max) => min + Math.random() * (max - min)
 // Clicks on these belong to the page, not to the background.
 const INTERACTIVE = 'a, button, input, textarea, select, summary, label, img, video, iframe, pre, code'
 
-// The Hail Mary, drawn as a small rocket facing right: fins and nozzle at the
-// back, a blue band, a round window, and a pointed nose.
+// The Hail Mary, facing right: three bell nozzles and an engine block at the
+// back, a long fuel tank on struts with solar panels above and below, a
+// lattice section, the crew module with pods and small lights, and a rounded
+// nose with a window. An original pixel drawing.
 const HAIL_MARY = {
   palette: {
-    B: '#c9c6e0',
-    L: '#e9e6f2',
-    D: '#8b93b8',
-    a: '#4d8dff',
-    A: '#2b4f9e',
-    f: '#4d8dff',
-    n: '#4a4f6e',
-    r: '#4a4f6e',
-    w: '#3ee6d2',
+    n: '#3a3d4c',
+    N: '#ff9a3c',
+    g: '#8b93a8',
+    G: '#c4c9d6',
+    H: '#e6e9f0',
+    d: '#5a6075',
+    t: '#6b7186',
+    s: '#3c4a6b',
+    S: '#6d80aa',
+    l: '#ffb347',
+    w: '#7fd6ff',
   },
   rows: [
-    'fff...................',
-    '.fff.LLaLLLLLLLL.a....',
-    '..ffBBBaBBBBBBBBBAaa..',
-    '...nBBBaBBBrrBBBBAAaa.',
-    '..nnBBBaBBrwwrBBBAAaaa',
-    '...nBBBaBBBrrBBBBAAaa.',
-    '..ffBDDaDDDDDDDDBAaa..',
-    '.fff.DDaDDDDDDDD.a....',
-    'fff...................',
+    '.............SssSssSss........Gggg........',
+    '...GGGdGGG...SssSssSss........gggd........',
+    'nn.gggdggg.......t...........HHHHgHHHH....',
+    'NnngggdglgtttttttttttttttddddGGGGgGGGGHH..',
+    'nn.ddddddd.HHHHgHHHgHHHH.GddGGGGGgGGGGHHH.',
+    'nn.gggdggg.GGGGgGGGgGGGG.dGGdGGlGgGGGGGwwG',
+    'Nnngggdggg.GGGGgGGGgGGGG.dGGdGGGGgGGGGGwGG',
+    'nn.gggdggg.GGGGgGGGgGGGG.GddGGGGGgGGGGGGGG',
+    'nn.ddddddd.ggggggggggggg.GddGGGGGgGlGGGGG.',
+    'NnngggdglgtttttttttttttttddddGGGGgGGGGGG..',
+    'nn.gggdggg.......t...........ggggggggg....',
+    '...ddddddd...SssSssSss........Gggg........',
+    '.............SssSssSss........gggd........',
   ],
 }
 
@@ -203,7 +211,7 @@ function drawGargantua(ctx, garg, t) {
       if (inDisk && py >= 0) {
         // the near half of the disk, in front of everything
         const k = 1 - (u - diskIn) / (diskOut - diskIn)
-        const streak = 0.78 + 0.22 * Math.sin((u / r) * 3.1 + angle * 2 - t * 1.2)
+        const streak = 0.93 + 0.07 * Math.sin((u / r) * 1.6 + angle - t * 0.8)
         b = Math.pow(k, 0.4) * streak * doppler * 1.3
       } else if (Math.abs(d - r) < 0.6) {
         // the thin ring just outside the shadow
@@ -216,12 +224,12 @@ function drawGargantua(ctx, garg, t) {
       } else if (d <= lensOut) {
         // light from behind, bent over the top and under the bottom
         const k = 1 - (d - gap) / (lensOut - gap)
-        const streak = 0.75 + 0.25 * Math.sin((d / r) * 7 + angle * 1.5 - t * 0.9)
+        const streak = 0.92 + 0.08 * Math.sin((d / r) * 3 + angle - t * 0.6)
         b = Math.pow(k, 0.35) * streak * doppler * (up > 0 ? 1.3 : 1.15)
       } else if (inDisk) {
         // the far half of the disk, out at the sides
         const k = 1 - (u - diskIn) / (diskOut - diskIn)
-        const streak = 0.78 + 0.22 * Math.sin((u / r) * 3.1 + angle * 2 - t * 1.2)
+        const streak = 0.93 + 0.07 * Math.sin((u / r) * 1.6 + angle - t * 0.8)
         b = Math.pow(k, 0.5) * streak * doppler * 1.0
       } else {
         // a faint warm glow just outside the bands and the disk
@@ -358,8 +366,40 @@ function draw(ctx, w, h, world, t, dt) {
       }
     }
     const twinkle = 0.55 + 0.45 * Math.sin(t * 1.3 + s.phase)
-    ctx.fillStyle = rgba(C.star, 0.75 * (0.25 + 0.6 * s.depth * twinkle))
-    ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1)
+    const alpha = 0.75 * (0.25 + 0.6 * s.depth * twinkle)
+    ctx.fillStyle = rgba(C.star, alpha)
+    if (world.compact) {
+      ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1)
+      continue
+    }
+    // gravitational lensing: light from a star behind Gargantua bends round
+    // it, so the star appears pushed outward and stretched into a short arc
+    // (point-mass lens; the Einstein radius is a little outside the bands)
+    const lx = s.x - garg.x
+    const ly = s.y - garg.y
+    const dist = Math.hypot(lx, ly) || 0.01
+    const einstein = garg.r * 2.1
+    if (dist > garg.r * 8) {
+      ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1)
+      continue
+    }
+    const seen = (dist + Math.sqrt(dist * dist + 4 * einstein * einstein)) / 2
+    const ux = lx / dist
+    const uy = ly / dist
+    const ax = garg.x + ux * seen
+    const ay = garg.y + uy * seen
+    // the closer to the ring, the longer and brighter the arc
+    const stretch = Math.max(0, 1 - (seen - einstein) / (einstein * 1.6))
+    const arc = Math.round(stretch * 5)
+    for (let k = -arc; k <= arc; k += 1) {
+      const a = Math.atan2(uy, ux) + k / seen
+      ctx.fillStyle = rgba(C.star, Math.min(1, alpha * (1 + stretch) * (1 - Math.abs(k) / (arc + 1))))
+      ctx.fillRect(Math.round(garg.x + Math.cos(a) * seen), Math.round(garg.y + Math.sin(a) * seen), 1, 1)
+    }
+    if (!arc) {
+      ctx.fillStyle = rgba(C.star, alpha)
+      ctx.fillRect(Math.round(ax), Math.round(ay), 1, 1)
+    }
   }
 
   // The scene: Gargantua, Adrian, the Petrova line and Tau Ceti.
@@ -568,25 +608,33 @@ function draw(ctx, w, h, world, t, dt) {
   }
   if (ship.active || (!dt && ship.x)) {
     const heading = aim ? Math.atan2(ship.y - aim.y, ship.x - aim.x) : Math.atan2(ship.vy, ship.vx)
-    // Astrophage exhaust, streaming out behind along the heading
+    // three flame plumes, one per nozzle, plus a few sparks
     const bx = -Math.cos(heading)
     const by = -Math.sin(heading)
-    const half = 11
-    for (let k = 1; k <= 8; k += 1) {
-      for (const side of [-1, 0, 1]) {
-        if (side && k > 4) continue
-        const spread = side * 0.9
-        ctx.fillStyle = rgba(
-          k <= 2 ? C.astroHot : C.astro,
-          Math.max(0, (1 - k / 9) * (0.45 + 0.55 * Math.random())),
-        )
-        ctx.fillRect(
-          Math.round(ship.x + bx * (half + k) - by * spread),
-          Math.round(ship.y + by * (half + k) + bx * spread),
-          1,
-          1,
-        )
+    const half = 21 // half the ship's length: the nozzles are here
+    for (const lane of [-3, 0, 3]) {
+      const length = 9 + Math.floor(Math.random() * 4)
+      for (let k = 1; k <= length; k += 1) {
+        const f = k / length
+        // white-hot at the nozzle, gold, then orange as it fades out
+        const color = f < 0.25 ? C.diskHot : f < 0.55 ? C.diskWarm : C.diskCool
+        const width = f < 0.6 ? 1 : 0 // a little wider near the nozzle
+        for (let w = -width; w <= width; w += 1) {
+          ctx.fillStyle = rgba(color, Math.max(0, (1 - f) * (0.55 + 0.45 * Math.random()) * (w ? 0.5 : 1)))
+          ctx.fillRect(
+            Math.round(ship.x + bx * (half + k) - by * (lane + w * 0.8)),
+            Math.round(ship.y + by * (half + k) + bx * (lane + w * 0.8)),
+            1,
+            1,
+          )
+        }
       }
+    }
+    for (let k = 0; k < 4; k += 1) {
+      const along = half + 6 + Math.random() * 10
+      const across = (Math.random() - 0.5) * 12
+      ctx.fillStyle = rgba(C.diskWarm, 0.3 + 0.5 * Math.random())
+      ctx.fillRect(Math.round(ship.x + bx * along - by * across), Math.round(ship.y + by * along + bx * across), 1, 1)
     }
     drawRotated(ctx, HAIL_MARY, ship.x, ship.y, heading, 0.95)
   }
@@ -625,7 +673,7 @@ export default function Background() {
     const setCursor = (value) => {
       document.documentElement.style.cursor = value
     }
-    const onShip = (x, y) => world.ship.active && Math.hypot(x - world.ship.x, y - world.ship.y) < 9
+    const onShip = (x, y) => world.ship.active && Math.hypot(x - world.ship.x, y - world.ship.y) < 16
     const onMove = (e) => {
       const x = e.clientX / SCALE
       const y = e.clientY / SCALE
