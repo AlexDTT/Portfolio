@@ -39,7 +39,8 @@ sheet never meets new frame sizes). Between pauses hanging from it he picks the
 lock open and repairs it, swings on it, or drops underneath to play guitar on a
 rock or make a goalkeeper save. The lock links home. Click him and he answers in his musical language (an ocarina-like voice with
 low hums and clucks), and what he said appears as hex bytes you can click to
-decrypt: one of about fifty original lines, mostly security and space jokes.
+decrypt: one of about seventy-five original lines, mostly security and space
+jokes, and often about whatever he is busy with.
 Gargantua stays in the left margin, sliding further left or hiding when the
 content column needs the room.
 

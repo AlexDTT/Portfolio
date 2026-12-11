@@ -44,7 +44,6 @@ const MESSAGES = [
   "You try turning planet off and on, question?",
   "Works on my planet.",
   "Firewall is wall made of fire. Good name. Scary.",
-  "Every lock open. Need time. Lots of time.",
   "Zero-day exploit, question? Erid day is longer. Worse.",
   "Phishing email want password. I do not even know what fish is.",
   "SQL injection sound like medicine. Is not. Is poison.",
@@ -66,7 +65,7 @@ const MESSAGES = [
   "I am not bug. I am friend.",
   "You click me. Why, question?",
   "Stop click. I have feelings. Five of them.",
-  "I walk left. I walk right. Is cardio.",
+  "I hang here all day. Is my job. Also my hobby.",
   "I have no eyes. I read source code by sound.",
   "I talk in music. Is not singing. Is talking.",
   "Hire Alex. Is good human.",
@@ -74,9 +73,6 @@ const MESSAGES = [
   "Natas level 18 hard, question? Alex try try try.",
   "Alex find bug. Happy happy happy.",
   "Alex break thing. Then fix thing. Is engineer.",
-  "Alex play guitar. I also make chords. Is how I talk.",
-  "Metal music loud. Shell vibrate. I like.",
-  "Football, question? Five legs. I am best goalkeeper.",
   "Homelab is small universe. Alex is boss of it.",
   "You read write-ups, question? Smart human.",
   "Hex is easy. You decode fast. Good good good.",
@@ -85,6 +81,43 @@ const MESSAGES = [
   "I eat heavy metals. Your server rack look delicious.",
   "Amaze! You found secret message.",
 ];
+// Lines about what he is doing right now; about half his answers use these.
+const ACTIVITY_LINES = {
+  lock: [
+    "Every lock open. Need time. Lots of time.",
+    "Pick lock. Fix lock. Pick lock. Is job security.",
+    "Lock say click. I say amaze amaze amaze.",
+    "I find hole in lock. I patch hole. Responsible disclosure.",
+    "I fix lock better than before. Now harder to pick. Bad for me.",
+    "Seven moves to open. I count. You not see.",
+    "No key, question? Key is for people with patience. I have arms.",
+  ],
+  swing: [
+    "I swing. Lock hold. Good good good lock.",
+    "Hanging is cardio now.",
+    "No ground in space. I hang on everything.",
+    "Five arms. Need one to hang. Other four show off.",
+    "Swing is test. Lock pass. Shackle strong.",
+    "If I fall, question? I am rock. Floor break, not me.",
+  ],
+  guitar: [
+    "Alex play guitar. I also make chords. Is how I talk.",
+    "Six strings. Five hands. One hand rest.",
+    "I play metal. I am made of metal. Fair fair fair.",
+    "Metal music loud. Shell vibrate. I like.",
+    "Guitar talk like me. Only chords. Good language.",
+    "I sit on rock. Rock sit on nothing. Who is boss, question?",
+  ],
+  goal: [
+    "Football, question? Five legs. I am best goalkeeper.",
+    "Ball come fast. Rock come faster.",
+    "Goalkeeper is firewall for football. Nothing pass.",
+    "I save ball. Who save your server, question? Patch it.",
+    "Penalty kick, question? I block. Rate limit for goals.",
+    "Ball is round. Planet is round. I save both.",
+  ],
+};
+
 const toHex = (text) =>
   [...new TextEncoder().encode(text)]
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -275,25 +308,45 @@ const run = (row, ms, holds = {}) =>
   Array.from({ length: FRAMES }, (_, f) => [row, f, holds[f] ?? ms]);
 const hang = (ms) => [[SING, 0, ms]];
 
-// Things he does, on the lock and under it. Each starts and ends hanging.
-const pickAndFix = () => [
-  ...run(PICK, 230, { 4: 650, 6: 800 }), // click: it pops open
-  ...run(FIX, 240, { 4: 600, 6: 400 }), // repaired and shut again
+// Things he does, on the lock and under it, by topic. Each starts and ends
+// hanging. The next topic is picked at random (weighted) and is never the same
+// as the last one.
+const TOPICS = [
+  {
+    name: "lock",
+    weight: 3,
+    steps: () => [
+      ...run(PICK, 230, { 4: 650, 6: rand(500, 1100) }), // click: it pops open
+      ...run(FIX, 240, { 4: 600, 6: 400 }), // repaired and shut again
+    ],
+  },
+  {
+    name: "swing",
+    weight: 2,
+    steps: () =>
+      Math.random() < 0.4
+        ? [...run(SWING, 170), ...run(SWING, 190, { 6: 300 })]
+        : run(SWING, 190, { 6: 300 }),
+  },
+  {
+    name: "guitar",
+    weight: 2,
+    steps: () => [
+      ...run(GUITAR, 210),
+      ...(Math.random() < 0.5 ? run(GUITAR, 210).slice(2) : []),
+      ...run(GUITAR, 210, { 6: 700 }).slice(2),
+    ],
+  },
+  { name: "goal", weight: 2, steps: () => run(GOAL, 180, { 0: rand(300, 800), 6: 1100 }) },
 ];
-const ACTIVITIES = [
-  pickAndFix,
-  pickAndFix, // the security bit is twice as likely
-  () => run(SWING, 190, { 6: 300 }),
-  () => [...run(GUITAR, 210), ...run(GUITAR, 210, { 6: 700 }).slice(2)],
-  () => run(GOAL, 180, { 0: 500, 6: 1100 }),
-];
-let last = -1;
+const ROW_TOPIC = { [PICK]: "lock", [FIX]: "lock", [SWING]: "swing", [GUITAR]: "guitar", [GOAL]: "goal" };
+let lastTopic = null;
 const routine = () => {
-  let i;
-  do i = Math.floor(Math.random() * ACTIVITIES.length);
-  while (i === last);
-  last = i;
-  return [...hang(rand(1800, 3200)), ...ACTIVITIES[i]()];
+  const options = TOPICS.filter((t) => t.name !== lastTopic);
+  let roll = Math.random() * options.reduce((sum, t) => sum + t.weight, 0);
+  const topic = options.find((t) => (roll -= t.weight) < 0) ?? options[0];
+  lastTopic = topic.name;
+  return [...hang(rand(1500, 3500)), ...topic.steps()];
 };
 const talking = () => run(SING, 180);
 
@@ -302,6 +355,7 @@ const talking = () => run(SING, 180);
 // floating up and a hex message you can decrypt.
 export default function LockFlint({ label }) {
   const [pose, setPose] = useState([SING, 0]);
+  const poseRef = useRef(pose);
   const queue = useRef([]);
   const timer = useRef(null);
   const step = useRef(null);
@@ -314,6 +368,7 @@ export default function LockFlint({ label }) {
     step.current = () => {
       if (!queue.current.length) queue.current = routine();
       const [row, frame, ms] = queue.current.shift();
+      poseRef.current = [row, frame];
       setPose([row, frame]);
       timer.current = window.setTimeout(step.current, ms);
     };
@@ -325,6 +380,8 @@ export default function LockFlint({ label }) {
 
   const talk = () => {
     const seconds = speak();
+    // what he is busy with right now (or was, if he is between things)
+    const topic = ROW_TOPIC[poseRef.current[0]] ?? lastTopic;
     // jump into the talking animation, then carry on where he was
     if (step.current) {
       window.clearTimeout(timer.current);
@@ -338,7 +395,8 @@ export default function LockFlint({ label }) {
       { id, glyphs: Array.from({ length: count }, (_, i) => (i % 2 ? "♫" : "♪")) },
     ]);
     window.setTimeout(() => setNotes((list) => list.filter((n) => n.id !== id)), 1800);
-    const plain = pick(MESSAGES);
+    const plain =
+      topic && Math.random() < 0.5 ? pick(ACTIVITY_LINES[topic]) : pick(MESSAGES);
     setMessage({ id, plain, cipher: toHex(plain), open: false });
     window.clearTimeout(hideMessage.current);
     hideMessage.current = window.setTimeout(() => setMessage(null), 9000);
