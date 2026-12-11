@@ -2,43 +2,11 @@
 
 Personal site, built with React + Vite + React Router. Simple on purpose: one
 narrow centred column, everything in JetBrains Mono, blue as the only
-colour. The logo is a blue padlock with Flint hanging from it.
-
-Pages: me (`/`), experience, projects, write-ups and blog. The home page is just
-the name, a photo, a motto and a few short lines (studies, the Natas level I'm
-stuck on, interests, CV downloads, contact). The other pages use a wider
-column: experience shows each job as a level (LV 1 to LV 4), projects show
-picture cards for the ones with screenshots or a video (a card opens a panel
-with the details, galleries and video under its row) and then a short list of
-the rest, and
-write-ups list every level with its OWASP tag.
-
-A few small touches: titles glitch (cyan/violet split) when a page opens and on
-hover; small pixel sprites sit next to page titles. The background is a nod
-to Project Hail Mary and Interstellar, drawn as a pixel canvas: a slow
-starfield, Gargantua on the left (drawn with real gradients and glow on its own
-small canvas, then shown at the same chunky pixel size as the rest: the lensed
-halo over and under the shadow, a photon ring and a bright disk across the
-front; it swallows stars that pass too close), Tau Ceti in the
-top-right corner, the Petrova line (Astrophage migrating between Tau Ceti and
-the planet Adrian). All of it is original pixel art.
-
-The space scene carries a few security nods. The padlock from the logo hides
-in the stars as a constellation (top left), locked shut. Gargantua doubles as a blackhole route, the real defence that silently
-drops unwanted traffic: hovering it shows `0.0.0.0/0 → null0`. Its gravity
-also lenses the stars behind it into short arcs. The mouse
-acts as an infrared source, so nearby Astrophage swarm to it, and clicking
-empty space releases a burst of light. Clicks on links, buttons and images are
-left alone. The scene is faded out behind the text; on phones only the stars
-are drawn.
-
-The logo is a blue padlock with Flint, a rock-shelled alien, living on it
-(`public/media/flint-lock.webp`: 14 rows of 12 frames combined from two sprite
-sheets, aligned so the padlock never moves). Between pauses hanging from it he
-picks the lock open and repairs it, swings, does pull-ups, climbs round it or
-perches on top, or drops underneath to play guitar or football, look through a
-telescope, type on a laptop, work on a server or draw on a chalkboard. The lock
-links home. Click him and he answers in his musical language (an ocarina-like voice with
+colour. The logo is a blue padlock with Flint, a rock-shelled alien, living on it
+(`public/media/flint-lock.webp`: 6 rows of 7 frames cut from a sprite sheet and
+aligned so the padlock never moves). Between pauses hanging from it he picks
+the lock open and repairs it, swings on it, or drops underneath to play guitar
+on a rock or make a goalkeeper save. The lock links home. Click him and he answers in his musical language (an ocarina-like voice with
 low hums and clucks), and what he said appears as hex bytes you can click to
 decrypt: one of about fifty original lines, mostly security and space jokes.
 Gargantua stays in the left margin, sliding further left or hiding when the

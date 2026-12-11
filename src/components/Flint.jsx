@@ -4,14 +4,11 @@ import Decrypt from "./Decrypt.jsx";
 import "./Flint.css";
 
 // Flint and the padlock logo: one sprite sheet (public/media/flint-lock.webp)
-// of 14 rows, 12 frames each, with the padlock on the same spot in every
-// frame. Rows 0-6 happen on the lock (picking it, repairing it, swinging,
-// singing, climbing round it, pull-ups, perching on top); rows 7-13 happen
-// under it (guitar, football, telescope, laptop, standing about, the homelab
-// server, a chalkboard).
+// of 6 rows, 7 frames each, with the padlock on the same spot in every frame.
+// Rows 0-3 happen on the lock (picking it open, repairing it, swinging,
+// singing); rows 4-5 happen under it (guitar on a rock, a goalkeeper save).
 const SHEET = `${import.meta.env.BASE_URL}media/flint-lock.webp`;
-const [PICK, FIX, SWING, SING, CLIMB, PULLUP, PERCH] = [0, 1, 2, 3, 4, 5, 6];
-const [GUITAR, FOOTBALL, STARS, LAPTOP, IDLE, SERVER, CHALK] = [7, 8, 9, 10, 11, 12, 13];
+const [PICK, FIX, SWING, SING, GUITAR, GOAL] = [0, 1, 2, 3, 4, 5];
 
 const reducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -272,28 +269,22 @@ function speak() {
 }
 
 // The animation, as steps of [row, frame, milliseconds].
-const FRAMES = 12;
+const FRAMES = 7;
 const run = (row, ms, holds = {}) =>
   Array.from({ length: FRAMES }, (_, f) => [row, f, holds[f] ?? ms]);
-const back = (row, ms) => run(row, ms).reverse();
 const hang = (ms) => [[SING, 0, ms]];
-const stand = () => run(IDLE, 170);
 
 // Things he does, on the lock and under it. Each starts and ends hanging.
+const pickAndFix = () => [
+  ...run(PICK, 230, { 4: 650, 6: 800 }), // click: it pops open
+  ...run(FIX, 240, { 4: 600, 6: 400 }), // repaired and shut again
+];
 const ACTIVITIES = [
-  // the security bit, twice as likely: pick it open, then repair it
-  () => [...run(PICK, 190, { 6: 450, 7: 400, 11: 700 }), ...run(FIX, 200, { 8: 400 })],
-  () => [...run(PICK, 190, { 6: 450, 7: 400, 11: 700 }), ...run(FIX, 200, { 8: 400 })],
-  () => run(SWING, 150),
-  () => run(PULLUP, 170, { 11: 300 }),
-  () => run(CLIMB, 180),
-  () => [...run(PERCH, 200, { 11: 2500 }), ...back(PERCH, 150)],
-  () => [...stand(), ...run(GUITAR, 190, { 11: 600 }), ...run(GUITAR, 190).slice(6)],
-  () => [...stand(), ...run(FOOTBALL, 160, { 11: 500 })],
-  () => [...stand(), ...run(STARS, 230, { 8: 1500, 11: 800 })],
-  () => [...stand(), ...run(LAPTOP, 170), ...run(LAPTOP, 170, { 11: 600 })],
-  () => [...stand(), ...run(SERVER, 210, { 11: 600 })],
-  () => [...stand(), ...run(CHALK, 220, { 11: 900 })],
+  pickAndFix,
+  pickAndFix, // the security bit is twice as likely
+  () => run(SWING, 190, { 6: 300 }),
+  () => [...run(GUITAR, 210), ...run(GUITAR, 210, { 6: 700 }).slice(2)],
+  () => run(GOAL, 180, { 0: 500, 6: 1100 }),
 ];
 let last = -1;
 const routine = () => {
@@ -303,7 +294,7 @@ const routine = () => {
   last = i;
   return [...hang(rand(1800, 3200)), ...ACTIVITIES[i]()];
 };
-const talking = () => run(SING, 150);
+const talking = () => run(SING, 180);
 
 // The logo: the padlock with Flint on it or under it, always busy. The lock
 // links home; click Flint and he answers in his musical language, with notes

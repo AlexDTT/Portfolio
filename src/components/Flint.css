@@ -1,6 +1,6 @@
 /* The logo: the padlock with Flint on it or under it. The box keeps the
    header's layout the size of the old logo; the sprite spills out of it
-   (Flint perching above, hanging or playing below) without moving anything. */
+   (Flint hanging or playing below) without moving anything. */
 .lockflint {
   position: relative;
   display: inline-block;
@@ -9,18 +9,18 @@
   flex-shrink: 0;
 }
 
-/* one 96x160 frame shown at 81x135 (27/32), placed so the lock sits in the box */
+/* one 144x160 frame shown at 117x130 (13/16), placed so the lock sits in the box */
 .lockflint__sprite {
-  --s: 81px;
-  --h: 135px;
+  --s: 117px;
+  --h: 130px;
   position: absolute;
-  left: -21px;
-  top: -32px;
+  left: -35px;
+  top: -9px;
   width: var(--s);
   height: var(--h);
   background-image: var(--sheet);
   background-repeat: no-repeat;
-  background-size: calc(var(--s) * 12) calc(var(--h) * 14);
+  background-size: calc(var(--s) * 7) calc(var(--h) * 6);
   background-position: calc(var(--s) * var(--frame) * -1) calc(var(--h) * var(--row) * -1);
   image-rendering: auto;
   pointer-events: none;
@@ -35,10 +35,10 @@
 /* Flint, below the lock: click him to talk */
 .lockflint__flint {
   position: absolute;
-  left: -20px;
-  top: 40px;
-  width: 82px;
-  height: 62px;
+  left: -24px;
+  top: 38px;
+  width: 90px;
+  height: 80px;
 }
 
 .lockflint__flint:hover ~ .lockflint__sprite,
@@ -82,7 +82,7 @@
 .lockflint__msg {
   position: absolute;
   z-index: 5;
-  top: 108px;
+  top: 124px;
   left: -8px;
   max-width: min(420px, 80vw);
   padding: 2px 8px;
