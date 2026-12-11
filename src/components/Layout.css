@@ -2,7 +2,8 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 28px 0 0;
+  /* room above for Flint perching on the lock, below for him hanging off it */
+  padding: 36px 0 18px;
 }
 
 .site-logo {
