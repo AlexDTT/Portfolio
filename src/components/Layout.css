@@ -10,10 +10,6 @@
   flex-shrink: 0;
 }
 
-.site-logo img {
-  display: block;
-}
-
 .site-logo:hover .sprite {
   animation: logo-wiggle 0.2s steps(2) 2;
 }

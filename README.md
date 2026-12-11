@@ -2,7 +2,7 @@
 
 Personal site, built with React + Vite + React Router. Simple on purpose: one
 narrow centred column, everything in JetBrains Mono, blue as the only
-colour. The logo is a blue padlock.
+colour. The logo is a small pixel padlock that has been opened.
 
 Pages: me (`/`), experience, projects, write-ups and blog. The home page is just
 the name, a photo, a motto and a few short lines (studies, the Natas level I'm
@@ -37,8 +37,8 @@ Gargantua on a tilted orbit, passing behind it on the far side, and slowly falls
 in (`src/assets/flint-space.webp`: floating, tugged, flailing, spinning and
 finally spaghettified at the horizon), then drifts in again from far out. He
 only shows when Gargantua does. Click him and he answers in his musical language (an ocarina-like voice with
-low hums and clucks), and what he said appears as hex bytes you can click to
-decrypt: one of about seventy-five original lines, mostly security and space
+low hums and clucks), and what he said appears enciphered (Vigenère, keyed
+with his home planet, ERID) until you click it to decrypt: one of about seventy-five original lines, mostly security and space
 jokes, and often about how close he is to the black hole. Each click also pulls
 him a little way back out.
 Gargantua stays in the left margin, sliding further left or hiding when the

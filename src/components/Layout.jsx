@@ -1,7 +1,7 @@
 import { Fragment, useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Background from './Background.jsx'
-import padlock from '../assets/padlock.png'
+import Sprite from './Sprite.jsx'
 import { profile } from '../data.js'
 import './Layout.css'
 
@@ -33,7 +33,7 @@ export default function Layout() {
       <div className={pathname === '/' ? 'wrap' : 'wrap wrap--wide'}>
         <header className="site-header">
           <Link className="site-logo" to="/" aria-label={`${profile.name}, home`}>
-            <img src={padlock} width="32" height="43" alt="" />
+            <Sprite name="lock" px={2} />
           </Link>
           <nav className="site-nav" aria-label="Pages">
             {pages.map((p, i) => (

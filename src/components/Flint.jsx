@@ -17,7 +17,7 @@ const reducedMotion = () =>
 const rand = (min, max) => min + Math.random() * (max - min);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-// What Flint says, sent as hex. Click the bytes to decrypt them.
+// What Flint says, sent enciphered. Click the message to decrypt it.
 // He talks simply: no articles, tripled words for emphasis and "question"
 // at the end of a question. All original lines, many of them jokes.
 const MESSAGES = [
@@ -120,10 +120,19 @@ const STAGE_LINES = [
   ],
 ];
 
-const toHex = (text) =>
-  [...new TextEncoder().encode(text)]
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join(" ");
+// Every message goes out under the same cipher: Vigenère, keyed with his home
+// planet. Letters shift by E, R, I, D in turn; everything else stays put, so
+// the decrypt animation lines up letter for letter. Click it to decrypt.
+const KEY = "ERID";
+const CIPHER = `vigenère, key ${KEY}`;
+const encipher = (text) => {
+  let i = 0;
+  return text.replace(/[a-z]/gi, (ch) => {
+    const base = ch <= "Z" ? 65 : 97;
+    const shift = KEY.charCodeAt(i++ % KEY.length) - 65;
+    return String.fromCharCode(base + ((ch.charCodeAt(0) - base + shift) % 26));
+  });
+};
 
 // Flint's voice, inspired by how film sound designers have built alien voices: no electronic
 // beeps but organic, musical sounds. The main voice is a breathy ocarina
@@ -319,13 +328,14 @@ const FRAMES_IN = [8, 8, 8, 8, 7];
 const stageAt = (p) => STAGES.findIndex((s) => p < s.until);
 // distance from the centre, in black hole radii: far out at the start, at the
 // horizon at the end, slow at first and quick at the end
-const distanceAt = (p) => 1.05 + 2.85 * (1 - p) ** 1.5;
+// keeps well out for most of the trip, and only reaches the horizon at the end
+const distanceAt = (p) => 1.15 + 3.35 * (1 - p) ** 0.7;
 // how flat the orbit looks (we see the disk almost edge-on)
-const TILT = 0.32;
+const TILT = 0.45;
 
 // Flint drifting round Gargantua and slowly falling in. Hidden when Gargantua
 // is (on phones, or when the text needs the room). Click him and he answers
-// in his musical language with a hex message you can decrypt, and gets pulled
+// in his musical language with an enciphered message you can decrypt, and gets pulled
 // a little way back out.
 export default function SpaceFlint() {
   const el = useRef(null);
@@ -367,8 +377,11 @@ export default function SpaceFlint() {
       const p = Math.min(t.p, 1);
       const d = distanceAt(p);
       // Kepler-ish: the closer, the faster round
-      if (!still) t.angle += dt * Math.min(2.6, 0.3 * (3.9 / d) ** 1.5);
-      const x = cx + Math.cos(t.angle) * d * r;
+      if (!still) t.angle += dt * Math.min(2.4, 0.26 * (4.5 / d) ** 1.5);
+      // never drift under the text: the orbit is squeezed sideways to fit the margin
+      const text = document.querySelector(".wrap");
+      const room = text ? text.getBoundingClientRect().left + 20 - cx - r * 1.25 - 8 : Infinity;
+      const x = cx + Math.cos(t.angle) * Math.min(d * r, Math.max(room, r * 1.3));
       const y = cy + Math.sin(t.angle) * d * r * TILT;
       const stage = Math.max(0, stageAt(p));
       let col;
@@ -382,7 +395,7 @@ export default function SpaceFlint() {
       const depth = 1 + Math.sin(t.angle) * 0.08;
       const fade = t.gone > 0 ? 0 : Math.min(1, p * 40, (1 - p) * 14 + 0.05);
       const shrink = stage === 4 ? 1 - ((p - STAGES[3].until) / (1 - STAGES[3].until)) * 0.55 : 1;
-      const h = r * 1.15 * depth * shrink;
+      const h = r * 1.8 * depth * shrink;
       const w = (h * FW) / FH;
       // the stretched frames point at the hole
       const turn = stage === 4 ? Math.atan2(cy - y, cx - x) : 0;
@@ -408,6 +421,26 @@ export default function SpaceFlint() {
 
   useEffect(() => () => window.clearTimeout(hideMessage.current), []);
 
+  // a click anywhere else, or Escape, closes the message
+  const open = message !== null;
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = () => {
+      window.clearTimeout(hideMessage.current);
+      setMessage(null);
+    };
+    const onDown = (e) => {
+      if (!(e.target instanceof Element) || !e.target.closest(".spaceflint, .spaceflint__msg")) close();
+    };
+    const onKey = (e) => e.key === "Escape" && close();
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   const talk = () => {
     const seconds = speak();
     const t = trip.current;
@@ -425,16 +458,18 @@ export default function SpaceFlint() {
     // the message box sits by Flint, kept on screen
     const b = el.current.getBoundingClientRect();
     const left = Math.max(8, Math.min(b.left, window.innerWidth - 440));
-    const top = Math.min(b.bottom + 6, window.innerHeight - 80);
-    setMessage({ id, plain, cipher: toHex(plain), open: false, left, top });
+    const top = Math.min(b.bottom + 6, window.innerHeight - 140);
+    setMessage({ id, plain, cipher: encipher(plain), open: false, left, top });
     window.clearTimeout(hideMessage.current);
-    hideMessage.current = window.setTimeout(() => setMessage(null), 9000);
+    hideMessage.current = window.setTimeout(() => setMessage(null), 7000);
   };
 
   const decrypt = () => {
     setMessage((m) => m && { ...m, open: true });
     window.clearTimeout(hideMessage.current);
-    hideMessage.current = window.setTimeout(() => setMessage(null), 6000);
+    // long enough to read it: a few seconds, plus a bit per character
+    const length = message?.plain.length ?? 40;
+    hideMessage.current = window.setTimeout(() => setMessage(null), 3000 + length * 55);
   };
 
   return (
@@ -477,7 +512,8 @@ export default function SpaceFlint() {
             </>
           ) : (
             <>
-              <span className="spaceflint__cipher">{message.cipher}</span>
+              <span className="muted">{CIPHER}:</span>{" "}
+              <span className="spaceflint__cipher">{message.cipher}</span>{" "}
               <span className="muted">(decrypt)</span>
             </>
           )}

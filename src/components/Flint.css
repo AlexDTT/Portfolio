@@ -61,8 +61,7 @@
 .spaceflint__msg {
   position: fixed;
   z-index: 5;
-  display: flex;
-  gap: 6px;
+  display: block;
   width: max-content;
   max-width: min(420px, calc(100vw - 16px));
   padding: 2px 8px;
@@ -79,21 +78,16 @@
   color: var(--ink);
 }
 
-/* the hex stays on one line, cut short, so "(decrypt)" is always visible */
+/* all of it shows, hex or decrypted, wrapping onto more lines if needed */
+.spaceflint__msg,
 .spaceflint__cipher {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .spaceflint__msg .muted {
-  flex-shrink: 0;
+  white-space: nowrap;
 }
 
-/* decrypted, the whole line shows, wrapping if it needs to */
 .spaceflint__msg.is-open {
-  display: block;
   color: var(--accent);
-  overflow-wrap: anywhere;
 }
