@@ -84,13 +84,14 @@
   z-index: 5;
   top: 124px;
   left: -8px;
-  max-width: min(420px, 80vw);
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 32px));
   padding: 2px 8px;
   font-size: 12px;
+  line-height: 1.6;
   text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   color: var(--ink-soft);
   background: var(--panel);
   border: 1px solid var(--rule);
@@ -101,6 +102,21 @@
   color: var(--ink);
 }
 
+/* the hex stays on one line, cut short, so "(decrypt)" is always visible */
+.lockflint__cipher {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lockflint__msg .muted {
+  flex-shrink: 0;
+}
+
+/* decrypted, the whole line shows, wrapping if it needs to */
 .lockflint__msg.is-open {
+  display: block;
   color: var(--accent);
+  overflow-wrap: anywhere;
 }

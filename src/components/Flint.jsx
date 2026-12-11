@@ -480,7 +480,8 @@ export default function LockFlint({ label }) {
             </>
           ) : (
             <>
-              {message.cipher} <span className="muted">(decrypt)</span>
+              <span className="lockflint__cipher">{message.cipher}</span>
+              <span className="muted">(decrypt)</span>
             </>
           )}
         </button>
