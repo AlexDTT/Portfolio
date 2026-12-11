@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Decrypt from "./Decrypt.jsx";
+import SHEET from "../assets/flint-lock.webp";
 import "./Flint.css";
 
-// Flint and the padlock logo: one sprite sheet (public/media/flint-lock.webp)
+// Flint and the padlock logo: one sprite sheet (src/assets/flint-lock.webp,
+// fingerprinted by Vite so a cached old sheet never meets new frame sizes)
 // of 6 rows, 7 frames each, with the padlock on the same spot in every frame.
 // Rows 0-3 happen on the lock (picking it open, repairing it, swinging,
 // singing); rows 4-5 happen under it (guitar on a rock, a goalkeeper save).
-const SHEET = `${import.meta.env.BASE_URL}media/flint-lock.webp`;
 const [PICK, FIX, SWING, SING, GUITAR, GOAL] = [0, 1, 2, 3, 4, 5];
 
 const reducedMotion = () =>
