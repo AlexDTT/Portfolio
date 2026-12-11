@@ -1,4 +1,4 @@
-import{g as Ui,j as O,u as $i,a as Vi,w as Wi,r as tn,N as Qi,L as At,l as Xi,b as Zn,c as Yi,O as Gi,d as Ki}from"./index-BTYtV65v.js";const Ji=`# Natas 0-3: Warm-up
+import{g as Ui,j as O,u as $i,a as Vi,w as Wi,r as tn,N as Qi,L as At,l as Xi,b as Zn,c as Yi,O as Gi,d as Ki}from"./index-Dkgio2WZ.js";const Ji=`# Natas 0-3: Warm-up
 
 These are introductory levels: the password for the next level is sitting in the page itself, either in the visible HTML or in an HTML comment, so the only tool needed is the browser's view-source. No exploitation required.
 
