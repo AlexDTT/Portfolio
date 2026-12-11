@@ -65,7 +65,7 @@ const MESSAGES = [
   "I am not bug. I am friend.",
   "You click me. Why, question?",
   "Stop click. I have feelings. Five of them.",
-  "I hang here all day. Is my job. Also my hobby.",
+  "I hang here all day. Is my job.  ",
   "I have no eyes. I read source code by sound.",
   "I talk in music. Is not singing. Is talking.",
   "Hire Alex. Is good human.",
@@ -86,14 +86,14 @@ const ACTIVITY_LINES = {
   lock: [
     "Every lock open. Need time. Lots of time.",
     "Pick lock. Fix lock. Pick lock. Is job security.",
-    "Lock say click. I say amaze amaze amaze.",
+    "Lock say click. Amaze amaze amaze.",
     "I find hole in lock. I patch hole. Responsible disclosure.",
     "I fix lock better than before. Now harder to pick. Bad for me.",
     "Seven moves to open. I count. You not see.",
     "No key, question? Key is for people with patience. I have arms.",
   ],
   swing: [
-    "I swing. Lock hold. Good good good lock.",
+    "I swing. Lock hold. Good good good.",
     "Hanging is cardio now.",
     "No ground in space. I hang on everything.",
     "Five arms. Need one to hang. Other four show off.",
@@ -109,10 +109,10 @@ const ACTIVITY_LINES = {
     "I sit on rock. Rock sit on nothing. Who is boss, question?",
   ],
   goal: [
-    "Football, question? Five legs. I am best goalkeeper.",
+    "Football, question? Five legs. I best goalkeeper.",
     "Ball come fast. Rock come faster.",
     "Goalkeeper is firewall for football. Nothing pass.",
-    "I save ball. Who save your server, question? Patch it.",
+    "I save ball. Who save server, question? Patch it.",
     "Penalty kick, question? I block. Rate limit for goals.",
     "Ball is round. Planet is round. I save both.",
   ],
@@ -337,9 +337,19 @@ const TOPICS = [
       ...run(GUITAR, 210, { 6: 700 }).slice(2),
     ],
   },
-  { name: "goal", weight: 2, steps: () => run(GOAL, 180, { 0: rand(300, 800), 6: 1100 }) },
+  {
+    name: "goal",
+    weight: 2,
+    steps: () => run(GOAL, 180, { 0: rand(300, 800), 6: 1100 }),
+  },
 ];
-const ROW_TOPIC = { [PICK]: "lock", [FIX]: "lock", [SWING]: "swing", [GUITAR]: "guitar", [GOAL]: "goal" };
+const ROW_TOPIC = {
+  [PICK]: "lock",
+  [FIX]: "lock",
+  [SWING]: "swing",
+  [GUITAR]: "guitar",
+  [GOAL]: "goal",
+};
 let lastTopic = null;
 const routine = () => {
   const options = TOPICS.filter((t) => t.name !== lastTopic);
@@ -392,11 +402,19 @@ export default function LockFlint({ label }) {
     const count = Math.max(2, Math.min(4, Math.round(seconds / 0.3)));
     setNotes((list) => [
       ...list,
-      { id, glyphs: Array.from({ length: count }, (_, i) => (i % 2 ? "♫" : "♪")) },
+      {
+        id,
+        glyphs: Array.from({ length: count }, (_, i) => (i % 2 ? "♫" : "♪")),
+      },
     ]);
-    window.setTimeout(() => setNotes((list) => list.filter((n) => n.id !== id)), 1800);
+    window.setTimeout(
+      () => setNotes((list) => list.filter((n) => n.id !== id)),
+      1800,
+    );
     const plain =
-      topic && Math.random() < 0.5 ? pick(ACTIVITY_LINES[topic]) : pick(MESSAGES);
+      topic && Math.random() < 0.5
+        ? pick(ACTIVITY_LINES[topic])
+        : pick(MESSAGES);
     setMessage({ id, plain, cipher: toHex(plain), open: false });
     window.clearTimeout(hideMessage.current);
     hideMessage.current = window.setTimeout(() => setMessage(null), 9000);
@@ -412,7 +430,11 @@ export default function LockFlint({ label }) {
     <span className="lockflint">
       <span
         className="lockflint__sprite"
-        style={{ "--sheet": `url(${SHEET})`, "--frame": pose[1], "--row": pose[0] }}
+        style={{
+          "--sheet": `url(${SHEET})`,
+          "--frame": pose[1],
+          "--row": pose[0],
+        }}
         aria-hidden="true"
       />
       <Link className="site-logo lockflint__logo" to="/" aria-label={label} />
@@ -442,12 +464,19 @@ export default function LockFlint({ label }) {
           onClick={decrypt}
           title={message.open ? undefined : "click to decrypt"}
           aria-label={
-            message.open ? `Flint says: ${message.plain}` : "Encrypted message from Flint, click to decrypt"
+            message.open
+              ? `Flint says: ${message.plain}`
+              : "Encrypted message from Flint, click to decrypt"
           }
         >
           {message.open ? (
             <>
-              flint: <Decrypt text={message.plain} from={message.cipher} duration={700} />
+              flint:{" "}
+              <Decrypt
+                text={message.plain}
+                from={message.cipher}
+                duration={700}
+              />
             </>
           ) : (
             <>
