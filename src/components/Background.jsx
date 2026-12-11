@@ -104,70 +104,119 @@ function onLine(line, t) {
   return { x, y, nx: -dy / len, ny: dx / len }
 }
 
-// Gargantua, pixel by pixel, after the familiar look: a black shadow with a
-// thin gold ring inside a dark gap; thick glowing bands of light bent over the
-// top and under the bottom; and a wide, bright disk sweeping across the front.
-// The streaks drift slowly so it looks like it turns. One side is brighter.
-function drawGargantua(ctx, garg, t) {
-  const r = garg.r
-  const cx = Math.round(garg.x)
-  const cy = Math.round(garg.y)
-  const gap = r * 1.18 // the dark gap around the shadow
-  const diskIn = r * 1.3
-  const diskOut = r * 4
-  const flat = 0.13 // how flat the disk looks from here
-  const reachX = Math.ceil(diskOut + r * 0.4)
-  const reachY = Math.ceil(r * 1.9)
-  const tone = (b) => (b > 0.74 ? C.diskHot : b > 0.5 ? C.diskWarm : b > 0.3 ? C.diskCool : C.diskDeep)
+// Gargantua, drawn smoothly at full screen resolution on its own canvas (the
+// pixel canvas is too coarse for its glow). Layers, back to front:
+//  - a soft warm glow
+//  - the far side of the disk, out at the sides behind the shadow
+//  - light from behind the disk bent over the top (broad) and under the
+//    bottom (thin): what makes Interstellar's black hole look the way it does
+//  - the black shadow and a thin, bright photon ring
+//  - the near side of the disk sweeping across the front, white-hot near the
+//    shadow and orange towards the edge, brighter on the side moving towards us
+//  - faint streaks orbiting in the disk, so it turns
+// `r` is the shadow's radius and (cx, cy) its centre, in the canvas's own
+// pixels; `unit` scales blurs and line widths to match.
+function drawGargantuaSmooth(ctx, cx, cy, r, t, unit = 1) {
+  const diskOut = r * 3.6
+  const diskIn = r * 1.25
+  const flat = 0.13
 
-  for (let py = -reachY; py <= reachY; py += 1) {
-    for (let px = -reachX; px <= reachX; px += 1) {
-      const d = Math.hypot(px, py)
-      const angle = Math.atan2(py, px)
-      const u = Math.hypot(px, py / flat) // distance in the plane of the disk
-      const inDisk = u >= diskIn && u <= diskOut
-      const doppler = 0.78 + 0.22 * (-px / diskOut) // the side coming towards us is brighter
-      // thickness of the lensed bands: broader over the top than under the bottom
-      const up = d ? -py / d : 0
-      const lensOut = r * (1.4 + 0.2 * Math.max(0, up) + 0.04 * Math.max(0, -up))
-      let b = 0 // brightness of this pixel, 0 to 1
-      let alpha = 1
-
-      if (inDisk && py >= 0) {
-        // the near half of the disk, in front of everything
-        const k = 1 - (u - diskIn) / (diskOut - diskIn)
-        const streak = 0.93 + 0.07 * Math.sin((u / r) * 1.6 + angle - t * 0.8)
-        b = Math.pow(k, 0.4) * streak * doppler * 1.3
-      } else if (Math.abs(d - r) < 0.6) {
-        // the thin ring just outside the shadow
-        b = 0.75
-      } else if (d < gap) {
-        // the shadow and the dark gap around it
-        ctx.fillStyle = rgba(C.hole, 1)
-        ctx.fillRect(cx + px, cy + py, 1, 1)
-        continue
-      } else if (d <= lensOut) {
-        // light from behind, bent over the top and under the bottom
-        const k = 1 - (d - gap) / (lensOut - gap)
-        const streak = 0.92 + 0.08 * Math.sin((d / r) * 3 + angle - t * 0.6)
-        b = Math.pow(k, 0.35) * streak * doppler * (up > 0 ? 1.3 : 1.15)
-      } else if (inDisk) {
-        // the far half of the disk, out at the sides
-        const k = 1 - (u - diskIn) / (diskOut - diskIn)
-        const streak = 0.93 + 0.07 * Math.sin((u / r) * 1.6 + angle - t * 0.8)
-        b = Math.pow(k, 0.5) * streak * doppler * 1.0
-      } else {
-        // a faint warm glow just outside the bands and the disk
-        const edge = Math.min(d - lensOut, (u - diskOut) * flat * 3)
-        if (edge > r * 0.3) continue
-        b = 0.3
-        alpha = 0.08 * (1 - edge / (r * 0.3))
-      }
-      if (b <= 0.04) continue
-      ctx.fillStyle = rgba(tone(Math.min(1, b)), alpha * Math.min(1, 0.45 + b))
-      ctx.fillRect(cx + px, cy + py, 1, 1)
-    }
+  // fills an annulus, optionally only its top or bottom half
+  const annulus = (inner, outer, half, sy = 1) => {
+    ctx.save()
+    ctx.beginPath()
+    if (half === 'top') ctx.rect(cx - outer - 2, cy - outer * sy - 2, outer * 2 + 4, outer * sy + 2)
+    if (half === 'bottom') ctx.rect(cx - outer - 2, cy, outer * 2 + 4, outer * sy + 2)
+    if (half) ctx.clip()
+    ctx.beginPath()
+    ctx.ellipse(cx, cy, outer, outer * sy, 0, 0, Math.PI * 2)
+    ctx.ellipse(cx, cy, inner, inner * sy, 0, 0, Math.PI * 2)
+    ctx.fill('evenodd')
+    ctx.restore()
   }
+  // a radial fill: white-hot at the inner edge, gold, then orange, then gone
+  const heat = (inner, outer, strength = 1) => {
+    const g = ctx.createRadialGradient(cx, cy, inner, cx, cy, outer)
+    g.addColorStop(0, `rgba(255, 248, 230, ${strength})`)
+    g.addColorStop(0.25, `rgba(255, 214, 140, ${0.95 * strength})`)
+    g.addColorStop(0.6, `rgba(240, 140, 60, ${0.75 * strength})`)
+    g.addColorStop(1, 'rgba(180, 70, 20, 0)')
+    return g
+  }
+  // the disk seen nearly edge-on: a horizontal gradient for the brighter side
+  const diskFill = (strength) => {
+    const g = ctx.createLinearGradient(cx - diskOut, 0, cx + diskOut, 0)
+    g.addColorStop(0, 'rgba(200, 90, 30, 0)')
+    g.addColorStop(0.2, `rgba(255, 190, 110, ${0.85 * strength})`)
+    g.addColorStop(0.42, `rgba(255, 246, 226, ${strength})`)
+    g.addColorStop(0.58, `rgba(255, 236, 200, ${0.95 * strength})`)
+    g.addColorStop(0.82, `rgba(240, 150, 70, ${0.7 * strength})`)
+    g.addColorStop(1, 'rgba(180, 70, 20, 0)')
+    return g
+  }
+
+  ctx.save()
+  // a soft warm glow
+  const glow = ctx.createRadialGradient(cx, cy, r, cx, cy, r * 3.4)
+  glow.addColorStop(0, 'rgba(255, 160, 70, 0.28)')
+  glow.addColorStop(1, 'rgba(255, 120, 40, 0)')
+  ctx.fillStyle = glow
+  ctx.fillRect(cx - r * 4, cy - r * 3.5, r * 8, r * 7)
+
+  // the far side of the disk, behind (only its ends show past the halo)
+  ctx.filter = `blur(${1.5 * unit}px)`
+  ctx.fillStyle = diskFill(0.55)
+  annulus(diskIn, diskOut, 'top', flat)
+
+  // light bent over the top and under the bottom: blurred once for the glow,
+  // then sharper on top
+  for (const [blur, alpha] of [
+    [6, 0.6],
+    [1.2, 1],
+  ]) {
+    ctx.filter = `blur(${blur * unit}px)`
+    ctx.fillStyle = heat(r * 1.14, r * 1.95, alpha)
+    annulus(r * 1.14, r * 1.95, 'top')
+    ctx.fillStyle = heat(r * 1.14, r * 1.55, alpha * 0.8)
+    annulus(r * 1.14, r * 1.55, 'bottom')
+  }
+
+  // the shadow, and the photon ring hugging it
+  ctx.filter = 'none'
+  ctx.fillStyle = '#030206'
+  ctx.beginPath()
+  ctx.arc(cx, cy, r * 1.12, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.filter = `blur(${0.6 * unit}px)`
+  ctx.strokeStyle = 'rgba(255, 226, 170, 0.9)'
+  ctx.lineWidth = Math.max(unit, r * 0.04)
+  ctx.beginPath()
+  ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2)
+  ctx.stroke()
+
+  // the near side of the disk, in front: glow, then the bright band
+  for (const [blur, alpha] of [
+    [5, 0.7],
+    [1, 1],
+  ]) {
+    ctx.filter = `blur(${blur * unit}px)`
+    ctx.fillStyle = diskFill(alpha)
+    annulus(diskIn, diskOut, 'bottom', flat)
+  }
+  // keep a thin dark line where the disk meets the shadow's middle
+  ctx.filter = 'none'
+
+  // faint streaks orbiting in the disk
+  ctx.lineWidth = unit
+  for (let k = 0; k < 7; k += 1) {
+    const rad = diskIn + ((k + 0.5) / 7) * (diskOut - diskIn)
+    const a0 = (t * (0.6 - k * 0.06) + k * 1.7) % (Math.PI * 2)
+    ctx.strokeStyle = `rgba(255, 245, 225, ${0.35 - k * 0.03})`
+    ctx.beginPath()
+    ctx.ellipse(cx, cy, rad, rad * flat, 0, a0, a0 + 0.5)
+    ctx.stroke()
+  }
+  ctx.restore()
 }
 
 function setup(w, h) {
@@ -326,8 +375,7 @@ function draw(ctx, w, h, world, t, dt) {
   // The scene: Gargantua, Adrian, the Petrova line and Tau Ceti.
   // Skipped on phones, where it would sit on top of the text.
   if (!world.compact) {
-    // ---- Gargantua ----
-    drawGargantua(ctx, garg, t)
+    // ---- Gargantua: drawn on its own smooth canvas (drawGargantuaSmooth) ----
 
     // ---- Adrian: a planet lit by Tau Ceti, drawn pixel by pixel ----
     {
@@ -466,6 +514,7 @@ function draw(ctx, w, h, world, t, dt) {
 
 export default function Background() {
   const canvas = useRef(null)
+  const hole = useRef(null)
   const [hint, setHint] = useState(null)
 
   useEffect(() => {
@@ -487,6 +536,36 @@ export default function Background() {
       c.height = h
       world = setup(w, h)
       draw(ctx, w, h, world, 0, 0)
+      paintHole(0)
+    }
+    // Gargantua's own canvas: sized around it, at the screen's real resolution
+    const hc = hole.current
+    const hctx = hc.getContext('2d')
+    const paintHole = (time) => {
+      if (world.compact) {
+        hc.style.display = 'none'
+        return
+      }
+      // drawn at the same pixel size as the rest of the scene (one canvas
+      // pixel per SCALE screen pixels), then scaled up with hard edges
+      const r = world.garg.r
+      const boxW = Math.ceil(r * 8)
+      const boxH = Math.ceil(r * 7)
+      if (hc.width !== boxW || hc.height !== boxH) {
+        hc.width = boxW
+        hc.height = boxH
+        Object.assign(hc.style, { width: `${boxW * SCALE}px`, height: `${boxH * SCALE}px` })
+      }
+      // line up with the pixel grid of the main canvas
+      Object.assign(hc.style, {
+        display: 'block',
+        left: `${Math.round(world.garg.x - boxW / 2) * SCALE}px`,
+        top: `${Math.round(world.garg.y - boxH / 2) * SCALE}px`,
+      })
+      hctx.clearRect(0, 0, boxW, boxH)
+      const cx = world.garg.x - Math.round(world.garg.x - boxW / 2)
+      const cy = world.garg.y - Math.round(world.garg.y - boxH / 2)
+      drawGargantuaSmooth(hctx, cx, cy, r, time, 1 / SCALE)
     }
     resize()
     window.addEventListener('resize', resize)
@@ -524,6 +603,7 @@ export default function Background() {
       last = now
       if (acc >= 1000 / FPS) {
         draw(ctx, w, h, world, now / 1000, Math.min(acc, 100) / 1000)
+        paintHole(now / 1000)
         acc = 0
         // only re-render the label when it changes
         const next = world.hint
@@ -544,6 +624,7 @@ export default function Background() {
   return (
     <>
       <canvas ref={canvas} className="bg" aria-hidden="true" />
+      <canvas ref={hole} className="bg__hole" aria-hidden="true" />
       {hint && (
         <span
           className="bg__hint"

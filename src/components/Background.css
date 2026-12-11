@@ -35,3 +35,12 @@
   border: 1px solid var(--rule);
   pointer-events: none;
 }
+
+/* Gargantua, drawn smoothly on its own canvas over the pixel background */
+.bg__hole {
+  position: fixed;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+  image-rendering: pixelated;
+}

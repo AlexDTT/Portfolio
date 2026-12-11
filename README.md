@@ -17,8 +17,10 @@ write-ups list every level with its OWASP tag.
 A few small touches: titles glitch (cyan/violet split) when a page opens and on
 hover; small pixel sprites sit next to page titles. The background is a nod
 to Project Hail Mary and Interstellar, drawn as a pixel canvas: a slow
-starfield, Gargantua on the left (a thin bright disk across it and the lensed
-halo over and under it, swallowing stars that pass too close), Tau Ceti in the
+starfield, Gargantua on the left (drawn with real gradients and glow on its own
+small canvas, then shown at the same chunky pixel size as the rest: the lensed
+halo over and under the shadow, a photon ring and a bright disk across the
+front; it swallows stars that pass too close), Tau Ceti in the
 top-right corner, the Petrova line (Astrophage migrating between Tau Ceti and
 the planet Adrian). All of it is original pixel art.
 
