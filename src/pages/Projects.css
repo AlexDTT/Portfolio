@@ -6,8 +6,13 @@
 }
 
 .shot {
-  display: block;
+  /* buttons centre their content; keep every card's content at the top */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-self: start;
   width: 100%;
+  min-width: 0;
   text-align: left;
 }
 
@@ -40,6 +45,19 @@
   font-size: 12px;
   color: #fff;
   background: var(--accent-deep);
+}
+
+.shot__title,
+.shot__where {
+  /* one line each, so every card is the same height */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* inline, so a long title still ends in an ellipsis */
+.shot__title .glitch {
+  display: inline;
 }
 
 .shot__title {

@@ -154,7 +154,7 @@ export default function Projects() {
                     {p.title}
                   </span>
                 </span>
-                <span className="shot__where">
+                <span className="shot__where" title={`${p.where} · ${year(p.period)}`}>
                   {p.where} · {year(p.period)}
                 </span>
               </button>
