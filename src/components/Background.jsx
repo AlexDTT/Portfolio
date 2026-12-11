@@ -38,9 +38,10 @@ const C = {
   white: [233, 230, 242],
   accent: [77, 141, 255],
   steel: [74, 79, 110],
-  diskHot: [255, 244, 222],
-  diskWarm: [255, 210, 150],
-  diskCool: [230, 160, 100],
+  diskHot: [255, 242, 214],
+  diskWarm: [255, 196, 118],
+  diskCool: [236, 128, 56],
+  diskDeep: [150, 62, 22],
   hole: [4, 3, 8],
 }
 const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
@@ -170,6 +171,72 @@ function onLine(line, t) {
   return { x, y, nx: -dy / len, ny: dx / len }
 }
 
+// Gargantua, pixel by pixel, after the familiar look: a black shadow with a
+// thin gold ring inside a dark gap; thick glowing bands of light bent over the
+// top and under the bottom; and a wide, bright disk sweeping across the front.
+// The streaks drift slowly so it looks like it turns. One side is brighter.
+function drawGargantua(ctx, garg, t) {
+  const r = garg.r
+  const cx = Math.round(garg.x)
+  const cy = Math.round(garg.y)
+  const gap = r * 1.16 // the dark gap around the shadow
+  const diskIn = r * 1.25
+  const diskOut = r * 3.3
+  const flat = 0.2 // how flat the disk looks from here
+  const reachX = Math.ceil(diskOut + r * 0.4)
+  const reachY = Math.ceil(r * 2.1)
+  const tone = (b) => (b > 0.74 ? C.diskHot : b > 0.5 ? C.diskWarm : b > 0.3 ? C.diskCool : C.diskDeep)
+
+  for (let py = -reachY; py <= reachY; py += 1) {
+    for (let px = -reachX; px <= reachX; px += 1) {
+      const d = Math.hypot(px, py)
+      const angle = Math.atan2(py, px)
+      const u = Math.hypot(px, py / flat) // distance in the plane of the disk
+      const inDisk = u >= diskIn && u <= diskOut
+      const doppler = 0.78 + 0.22 * (-px / diskOut) // the side coming towards us is brighter
+      // thickness of the lensed bands: broader over the top than under the bottom
+      const up = d ? -py / d : 0
+      const lensOut = r * (1.62 + 0.22 * Math.max(0, up) + 0.08 * Math.max(0, -up))
+      let b = 0 // brightness of this pixel, 0 to 1
+      let alpha = 1
+
+      if (inDisk && py >= 0) {
+        // the near half of the disk, in front of everything
+        const k = 1 - (u - diskIn) / (diskOut - diskIn)
+        const streak = 0.78 + 0.22 * Math.sin((u / r) * 3.1 + angle * 2 - t * 1.2)
+        b = Math.pow(k, 0.4) * streak * doppler * 1.3
+      } else if (Math.abs(d - r) < 0.6) {
+        // the thin ring just outside the shadow
+        b = 0.75
+      } else if (d < gap) {
+        // the shadow and the dark gap around it
+        ctx.fillStyle = rgba(C.hole, 1)
+        ctx.fillRect(cx + px, cy + py, 1, 1)
+        continue
+      } else if (d <= lensOut) {
+        // light from behind, bent over the top and under the bottom
+        const k = 1 - (d - gap) / (lensOut - gap)
+        const streak = 0.75 + 0.25 * Math.sin((d / r) * 7 + angle * 1.5 - t * 0.9)
+        b = Math.pow(k, 0.35) * streak * doppler * (up > 0 ? 1.3 : 1.15)
+      } else if (inDisk) {
+        // the far half of the disk, out at the sides
+        const k = 1 - (u - diskIn) / (diskOut - diskIn)
+        const streak = 0.78 + 0.22 * Math.sin((u / r) * 3.1 + angle * 2 - t * 1.2)
+        b = Math.pow(k, 0.5) * streak * doppler * 1.0
+      } else {
+        // a faint warm glow just outside the bands and the disk
+        const edge = Math.min(d - lensOut, (u - diskOut) * flat * 3)
+        if (edge > r * 0.45) continue
+        b = 0.3
+        alpha = 0.12 * (1 - edge / (r * 0.45))
+      }
+      if (b <= 0.04) continue
+      ctx.fillStyle = rgba(tone(Math.min(1, b)), alpha * Math.min(1, 0.45 + b))
+      ctx.fillRect(cx + px, cy + py, 1, 1)
+    }
+  }
+}
+
 function setup(w, h) {
   const stars = Array.from({ length: Math.round((w * h) / 700) }, () => ({
     x: rand(0, w),
@@ -191,21 +258,12 @@ function setup(w, h) {
     r: Math.max(6, Math.min(w, h) * 0.03),
   }
 
-  // Gargantua: particles on a thin, wide disk around it
+  // Gargantua: the black hole on the left (drawn in drawGargantua)
   const garg = {
-    x: w * 0.09,
+    x: w * 0.11,
     y: h * 0.42,
     r: Math.max(6, Math.min(w, h) * 0.04),
   }
-  const gargDisk = Array.from({ length: 420 }, () => {
-    const radius = rand(garg.r * 1.35, garg.r * 3.4)
-    return {
-      angle: rand(0, Math.PI * 2),
-      radius,
-      speed: (garg.r * 3) / radius,
-      jitter: rand(-0.35, 0.35),
-    }
-  })
   const line = {
     a: { x: sun.x, y: sun.y },
     b: { x: adrian.x, y: adrian.y },
@@ -232,7 +290,6 @@ function setup(w, h) {
     waves: [],
     ship: { active: false, nextAt: 4, x: 0, y: 0, vx: 0, vy: 0, flash: null },
     garg,
-    gargDisk,
     lock: { x: w * 0.045, y: h * 0.08, s: 1.6 },
     // a short label shown next to things (see Background below)
     hint: null,
@@ -245,7 +302,7 @@ function setup(w, h) {
 }
 
 function draw(ctx, w, h, world, t, dt) {
-  const { stars, sun, adrian, line, astrophage, pointer, waves, ship, garg, gargDisk } = world
+  const { stars, sun, adrian, line, astrophage, pointer, waves, ship, garg } = world
   ctx.clearRect(0, 0, w, h)
   const pointerActive = t - pointer.seen < 2.5
 
@@ -301,7 +358,7 @@ function draw(ctx, w, h, world, t, dt) {
       }
     }
     const twinkle = 0.55 + 0.45 * Math.sin(t * 1.3 + s.phase)
-    ctx.fillStyle = rgba(C.star, 0.25 + 0.6 * s.depth * twinkle)
+    ctx.fillStyle = rgba(C.star, 0.75 * (0.25 + 0.6 * s.depth * twinkle))
     ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1)
   }
 
@@ -309,88 +366,7 @@ function draw(ctx, w, h, world, t, dt) {
   // Skipped on phones, where it would sit on top of the text.
   if (!world.compact) {
     // ---- Gargantua ----
-    const diskColor = (q) => {
-      const heat = 1 - (q.radius - garg.r * 1.35) / (garg.r * 2.05)
-      return heat > 0.6 ? C.diskHot : heat > 0.3 ? C.diskWarm : C.diskCool
-    }
-    // the far half of the disk, behind the hole
-    for (const q of gargDisk) {
-      if (dt) q.angle += q.speed * 0.25 * dt
-      const sin = Math.sin(q.angle)
-      if (sin > 0) continue
-      // the side coming towards us (left) is brighter, like in the film
-      const doppler = 0.55 + 0.45 * -Math.cos(q.angle)
-      ctx.fillStyle = rgba(diskColor(q), 0.25 + 0.5 * doppler)
-      ctx.fillRect(
-        Math.round(garg.x + Math.cos(q.angle) * q.radius),
-        Math.round(garg.y + sin * q.radius * 0.12 + q.jitter),
-        1,
-        1,
-      )
-    }
-    // drawn pixel by pixel so it stays crisp
-    const gr = garg.r
-    const gx0 = Math.round(garg.x)
-    const gy0 = Math.round(garg.y)
-    // the lensed light: the back of the disk bent over the top (broad and
-    // bright) and under the bottom (thin), as a thin line hugging the shadow
-    const glowReach = Math.ceil(gr * 1.4)
-    for (let py = -glowReach; py <= glowReach; py += 1) {
-      for (let px = -glowReach; px <= glowReach; px += 1) {
-        const d = Math.hypot(px, py)
-        if (d <= gr) continue
-        const up = -py / d // 1 straight above, -1 straight below
-        const side = 0.7 + 0.3 * (-px / d) // the left side (coming towards us) is brighter
-        const ringWidth = up > 0 ? gr * (0.08 + 0.1 * up * up) : gr * 0.08
-        const inRing = d - gr
-        if (inRing <= ringWidth) {
-          const core = 1 - inRing / (ringWidth + 0.01)
-          const shimmer = 0.85 + 0.15 * Math.sin(t * 2 + px * 0.9 + py * 0.7)
-          const strength = (up > 0 ? 0.8 + 0.2 * up : 0.6 + 0.2 * -up) * side * shimmer
-          ctx.fillStyle = rgba(core > 0.45 ? C.diskHot : C.diskWarm, Math.min(1, strength * (0.65 + 0.35 * core)))
-          ctx.fillRect(gx0 + px, gy0 + py, 1, 1)
-        }
-      }
-    }
-    // the shadow itself: a crisp black disc
-    ctx.fillStyle = rgba(C.hole, 1)
-    for (let py = -Math.ceil(gr); py <= Math.ceil(gr); py += 1) {
-      const half = Math.floor(Math.sqrt(Math.max(0, gr * gr - py * py)))
-      ctx.fillRect(gx0 - half, gy0 + py, half * 2 + 1, 1)
-    }
-    // the photon ring: a thin, white-hot edge, brightest on the left
-    const ringSteps = Math.round(gr * 8)
-    for (let k = 0; k < ringSteps; k += 1) {
-      const a = (k / ringSteps) * Math.PI * 2
-      ctx.fillStyle = rgba(C.diskHot, 0.45 + 0.4 * (0.5 - 0.5 * Math.cos(a + Math.PI)))
-      ctx.fillRect(Math.round(gx0 + Math.cos(a) * (gr + 0.5)), Math.round(gy0 + Math.sin(a) * (gr + 0.5)), 1, 1)
-    }
-    // the near half of the disk, crossing in front of the shadow
-    for (const q of gargDisk) {
-      const sin = Math.sin(q.angle)
-      if (sin <= 0) continue
-      const doppler = 0.55 + 0.45 * -Math.cos(q.angle)
-      ctx.fillStyle = rgba(diskColor(q), 0.35 + 0.6 * doppler)
-      ctx.fillRect(
-        Math.round(garg.x + Math.cos(q.angle) * q.radius),
-        Math.round(garg.y + sin * q.radius * 0.12 + q.jitter),
-        1,
-        1,
-      )
-    }
-    // the bright band of the disk straight across the middle, fading out
-    // towards the ends and brighter on the left
-    const bandReach = Math.round(gr * 3.4)
-    for (let px = -bandReach; px <= bandReach; px += 1) {
-      const along = 1 - Math.abs(px) / bandReach
-      const doppler = 0.6 + 0.4 * (-px / bandReach)
-      ctx.fillStyle = rgba(along > 0.45 ? C.diskHot : C.diskWarm, Math.min(1, 0.45 + 0.6 * along * doppler))
-      ctx.fillRect(gx0 + px, gy0, 1, 1)
-      if (along > 0.35) {
-        ctx.fillStyle = rgba(C.diskWarm, 0.35 * along * doppler)
-        ctx.fillRect(gx0 + px, gy0 + 1, 1, 1)
-      }
-    }
+    drawGargantua(ctx, garg, t)
 
     // ---- Adrian: a planet lit by Tau Ceti, drawn pixel by pixel ----
     {
@@ -468,7 +444,7 @@ function draw(ctx, w, h, world, t, dt) {
       // the ones pulled off the line by the cursor glow brighter
       const away = Math.hypot(p.ox, p.oy)
       ctx.fillStyle =
-        away > 6 ? rgba(C.astroHot, 0.85) : rgba(C.astro, 0.45 + 0.25 * Math.sin(t * 3 + p.phase))
+        away > 6 ? rgba(C.astroHot, 0.65) : rgba(C.astro, 0.75 * (0.45 + 0.25 * Math.sin(t * 3 + p.phase)))
       ctx.fillRect(Math.round(x), Math.round(y), 1, 1)
     }
 
