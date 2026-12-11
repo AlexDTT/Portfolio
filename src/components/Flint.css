@@ -1,6 +1,6 @@
-/* The logo: the padlock on its hook with Flint hanging from it. The box keeps
-   the header's layout the size of the old logo; the sprite spills out of it
-   (the hook above, Flint below) without moving anything else. */
+/* The logo: the padlock with Flint on it or under it. The box keeps the
+   header's layout the size of the old logo; the sprite spills out of it
+   (Flint perching above, hanging or playing below) without moving anything. */
 .lockflint {
   position: relative;
   display: inline-block;
@@ -9,18 +9,18 @@
   flex-shrink: 0;
 }
 
-/* one 26x40 frame at 2px per pixel, placed so the lock sits in the box */
+/* one 84x184 frame shown at 47x103, placed so the lock sits in the box */
 .lockflint__sprite {
-  --s: 52px;
-  --h: 80px;
+  --s: 47px;
+  --h: 103px;
   position: absolute;
-  left: -12px;
-  top: -6px;
+  left: -10px;
+  top: -29px;
   width: var(--s);
   height: var(--h);
   background-image: var(--sheet);
   background-repeat: no-repeat;
-  background-size: calc(var(--s) * 10) calc(var(--h) * 4);
+  background-size: calc(var(--s) * 12) calc(var(--h) * 14);
   background-position: calc(var(--s) * var(--frame) * -1) calc(var(--h) * var(--row) * -1);
   image-rendering: auto;
   pointer-events: none;

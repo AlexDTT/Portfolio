@@ -32,11 +32,13 @@ empty space releases a burst of light. Clicks on links, buttons and images are
 left alone. The scene is faded out behind the text; on phones only the stars
 are drawn.
 
-The logo is a blue padlock on a hook with Flint, a rock-shelled alien, hanging
-from it (`public/media/flint-lock.webp`, 4 rows of 10 frames cut from a sprite
-sheet at full resolution: picking, fixing, swinging and
-talking). He hangs for a while, swings around, picks the lock until it clicks
-open, then fixes it shut again. The lock links home. Click him and he answers in his musical language (an ocarina-like voice with
+The logo is a blue padlock with Flint, a rock-shelled alien, living on it
+(`public/media/flint-lock.webp`: 14 rows of 12 frames combined from two sprite
+sheets, aligned so the padlock never moves). Between pauses hanging from it he
+picks the lock open and repairs it, swings, does pull-ups, climbs round it or
+perches on top, or drops underneath to play guitar or football, look through a
+telescope, type on a laptop, work on a server or draw on a chalkboard. The lock
+links home. Click him and he answers in his musical language (an ocarina-like voice with
 low hums and clucks), and what he said appears as hex bytes you can click to
 decrypt: one of about fifty original lines, mostly security and space jokes.
 Gargantua stays in the left margin, sliding further left or hiding when the
