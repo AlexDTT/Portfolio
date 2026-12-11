@@ -106,6 +106,40 @@
   color: var(--accent-deep);
 }
 
+/* Education: a section as big as the jobs above it */
+.edu {
+  margin-top: 72px;
+}
+
+.edu__title {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3.5vw, 30px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.edu__intro {
+  margin: 0 0 32px;
+  color: var(--ink-soft);
+}
+
+.stage__note {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.94em;
+}
+
+/* the next level, not reached yet */
+.stage.is-locked .stage__lv {
+  border-style: dashed;
+}
+
+.stage.is-locked .stage__lv-num,
+.stage.is-locked .stage__role {
+  color: var(--ink-faint);
+}
+
 @media (max-width: 560px) {
   .stage {
     grid-template-columns: 44px minmax(0, 1fr);
@@ -115,6 +149,10 @@
   .stage__lv {
     width: 44px;
     height: 44px;
+  }
+
+  .stage__lv-num {
+    font-size: 16px;
   }
 
   .stage:not(:last-child)::after {
