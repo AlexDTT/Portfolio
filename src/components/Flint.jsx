@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import Decrypt from "./Decrypt.jsx";
-import SHEET from "../assets/flint-lock.webp";
+import SHEET from "../assets/flint-space.webp";
+import { gargantua } from "./gargantua.js";
 import "./Flint.css";
 
-// Flint and the padlock logo: one sprite sheet (src/assets/flint-lock.webp,
-// fingerprinted by Vite so a cached old sheet never meets new frame sizes)
-// of 6 rows, 7 frames each, with the padlock on the same spot in every frame.
-// Rows 0-3 happen on the lock (picking it open, repairing it, swinging,
-// singing); rows 4-5 happen under it (guitar on a rock, a goalkeeper save).
-const [PICK, FIX, SWING, SING, GUITAR, GOAL] = [0, 1, 2, 3, 4, 5];
+// Flint, adrift near Gargantua. One sprite sheet (src/assets/flint-space.webp,
+// fingerprinted by Vite) of 160x128 frames, one row per stage of the fall:
+// floating, tugged, flailing, spinning and, at the horizon, spaghettified.
+const SHEET_COLS = 8;
+const SHEET_ROWS = 5;
+const FW = 160;
+const FH = 128;
 
 const reducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -65,7 +66,7 @@ const MESSAGES = [
   "I am not bug. I am friend.",
   "You click me. Why, question?",
   "Stop click. I have feelings. Five of them.",
-  "I hang here all day. Is my job.  ",
+  "I float here all day. Is my job. Also my problem.",
   "I have no eyes. I read source code by sound.",
   "I talk in music. Is not singing. Is talking.",
   "Hire Alex. Is good human.",
@@ -81,42 +82,43 @@ const MESSAGES = [
   "I eat heavy metals. Your server rack look delicious.",
   "Amaze! You found secret message.",
 ];
-// Lines about what he is doing right now; about half his answers use these.
-const ACTIVITY_LINES = {
-  lock: [
-    "Every lock open. Need time. Lots of time.",
-    "Pick lock. Fix lock. Pick lock. Is job security.",
-    "Lock say click. Amaze amaze amaze.",
-    "I find hole in lock. I patch hole. Responsible disclosure.",
-    "I fix lock better than before. Now harder to pick. Bad for me.",
-    "Seven moves to open. I count. You not see.",
-    "No key, question? Key is for people with patience. I have arms.",
+// Lines about how close he is to the black hole; about half his answers use these.
+const STAGE_LINES = [
+  [
+    "Nice view. Big black circle. Very very very calm.",
+    "I float. No lock. No hook. Freedom.",
+    "Gargantua, question? Is just big drain. Nothing to worry.",
+    "Space is quiet here. Too quiet.",
+    "I orbit. Is like falling, but with confidence.",
   ],
-  swing: [
-    "I swing. Lock hold. Good good good.",
-    "Hanging is cardio now.",
-    "No ground in space. I hang on everything.",
-    "Five arms. Need one to hang. Other four show off.",
-    "Swing is test. Lock pass. Shackle strong.",
-    "If I fall, question? I am rock. Floor break, not me.",
+  [
+    "Something pull leg. All five legs.",
+    "Gravity is strong strong strong. I did not consent.",
+    "I drift closer. Is not my decision.",
+    "Tidal force, question? I prefer tidal friend.",
+    "Event horizon is like privacy policy. Nobody read. Everybody fall in.",
   ],
-  guitar: [
-    "Alex play guitar. I also make chords. Is how I talk.",
-    "Six strings. Five hands. One hand rest.",
-    "I play metal. I am made of metal. Fair fair fair.",
-    "Metal music loud. Shell vibrate. I like.",
-    "Guitar talk like me. Only chords. Good language.",
-    "I sit on rock. Rock sit on nothing. Who is boss, question?",
+  [
+    "Help help help! Throw rope! Throw lock! Anything!",
+    "I reach. Nothing to grab. Space has no handle.",
+    "You click me. Good. Click more. Pull me out.",
+    "Escape velocity, question? I have walking velocity.",
+    "This is bad bad bad. Very bad orbit.",
   ],
-  goal: [
-    "Football, question? Five legs. I best goalkeeper.",
-    "Ball come fast. Rock come faster.",
-    "Goalkeeper is firewall for football. Nothing pass.",
-    "I save ball. Who save server, question? Patch it.",
-    "Penalty kick, question? I block. Rate limit for goals.",
-    "Ball is round. Planet is round. I save both.",
+  [
+    "I spin. Universe spin. Which is real, question?",
+    "Dizzy dizzy dizzy. Rock not made for spin cycle.",
+    "Time go slow here. One hour here, seven years for you. Hire Alex fast.",
+    "Spinning like bad password hash. No salt.",
   ],
-};
+  [
+    "I become spaghetti. Not good spaghetti.",
+    "Long long long Flint. Too long.",
+    "Information not lost. Is just very very stretched.",
+    "Black hole is /dev/null. I am being piped.",
+    "Goodbye, friend. See you on other side. Maybe.",
+  ],
+];
 
 const toHex = (text) =>
   [...new TextEncoder().encode(text)]
@@ -302,120 +304,129 @@ function speak() {
   return time - begin + 0.2;
 }
 
-// The animation, as steps of [row, frame, milliseconds].
-const FRAMES = 7;
-const run = (row, ms, holds = {}) =>
-  Array.from({ length: FRAMES }, (_, f) => [row, f, holds[f] ?? ms]);
-const hang = (ms) => [[SING, 0, ms]];
-
-// Things he does, on the lock and under it, by topic. Each starts and ends
-// hanging. The next topic is picked at random (weighted) and is never the same
-// as the last one.
-const TOPICS = [
-  {
-    name: "lock",
-    weight: 3,
-    steps: () => [
-      ...run(PICK, 230, { 4: 650, 6: rand(500, 1100) }), // click: it pops open
-      ...run(FIX, 240, { 4: 600, 6: 400 }), // repaired and shut again
-    ],
-  },
-  {
-    name: "swing",
-    weight: 2,
-    steps: () =>
-      Math.random() < 0.4
-        ? [...run(SWING, 170), ...run(SWING, 190, { 6: 300 })]
-        : run(SWING, 190, { 6: 300 }),
-  },
-  {
-    name: "guitar",
-    weight: 2,
-    steps: () => [
-      ...run(GUITAR, 210),
-      ...(Math.random() < 0.5 ? run(GUITAR, 210).slice(2) : []),
-      ...run(GUITAR, 210, { 6: 700 }).slice(2),
-    ],
-  },
-  {
-    name: "goal",
-    weight: 2,
-    steps: () => run(GOAL, 180, { 0: rand(300, 800), 6: 1100 }),
-  },
+// One trip, in seconds, from far out to the horizon. The stage (and the
+// sprite row) follows the distance; frames loop, faster as it gets worse, and
+// the last stage plays once as he stretches and fades.
+const TRIP = 48;
+const STAGES = [
+  { until: 0.3, fps: 4 }, // floating
+  { until: 0.52, fps: 6 }, // tugged
+  { until: 0.72, fps: 8 }, // flailing
+  { until: 0.88, fps: 11 }, // spinning
+  { until: 1, fps: 0 }, // spaghettified
 ];
-const ROW_TOPIC = {
-  [PICK]: "lock",
-  [FIX]: "lock",
-  [SWING]: "swing",
-  [GUITAR]: "guitar",
-  [GOAL]: "goal",
-};
-let lastTopic = null;
-const routine = () => {
-  const options = TOPICS.filter((t) => t.name !== lastTopic);
-  let roll = Math.random() * options.reduce((sum, t) => sum + t.weight, 0);
-  const topic = options.find((t) => (roll -= t.weight) < 0) ?? options[0];
-  lastTopic = topic.name;
-  return [...hang(rand(1500, 3500)), ...topic.steps()];
-};
-const talking = () => run(SING, 180);
+const FRAMES_IN = [8, 8, 8, 8, 7];
+const stageAt = (p) => STAGES.findIndex((s) => p < s.until);
+// distance from the centre, in black hole radii: far out at the start, at the
+// horizon at the end, slow at first and quick at the end
+const distanceAt = (p) => 1.05 + 2.85 * (1 - p) ** 1.5;
+// how flat the orbit looks (we see the disk almost edge-on)
+const TILT = 0.32;
 
-// The logo: the padlock with Flint on it or under it, always busy. The lock
-// links home; click Flint and he answers in his musical language, with notes
-// floating up and a hex message you can decrypt.
-export default function LockFlint({ label }) {
-  const [pose, setPose] = useState([SING, 0]);
-  const poseRef = useRef(pose);
-  const queue = useRef([]);
-  const timer = useRef(null);
-  const step = useRef(null);
+// Flint drifting round Gargantua and slowly falling in. Hidden when Gargantua
+// is (on phones, or when the text needs the room). Click him and he answers
+// in his musical language with a hex message you can decrypt, and gets pulled
+// a little way back out.
+export default function SpaceFlint() {
+  const el = useRef(null);
+  const sprite = useRef(null);
+  const trip = useRef({ p: Math.random() * 0.25, angle: Math.random() * Math.PI * 2, gone: 0 });
   const [notes, setNotes] = useState([]);
   const [message, setMessage] = useState(null);
   const hideMessage = useRef(null);
 
   useEffect(() => {
-    if (reducedMotion()) return undefined;
-    step.current = () => {
-      if (!queue.current.length) queue.current = routine();
-      const [row, frame, ms] = queue.current.shift();
-      poseRef.current = [row, frame];
-      setPose([row, frame]);
-      timer.current = window.setTimeout(step.current, ms);
+    const still = reducedMotion();
+    let frame = 0;
+    let last = performance.now();
+    let clock = 0;
+    const tick = (now) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const box = el.current;
+      if (!box) return;
+      if (!gargantua.visible) {
+        box.style.display = "none";
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      box.style.display = "block";
+      const t = trip.current;
+      const { x: cx, y: cy, r } = gargantua;
+      if (!still) {
+        clock += dt;
+        if (t.gone > 0) {
+          // swallowed: wait a moment, then drift in again from far out
+          t.gone -= dt;
+          if (t.gone <= 0) Object.assign(t, { p: 0, angle: Math.random() * Math.PI * 2 });
+        } else {
+          t.p += dt / TRIP;
+          if (t.p >= 1) t.gone = rand(2.5, 5);
+        }
+      }
+      const p = Math.min(t.p, 1);
+      const d = distanceAt(p);
+      // Kepler-ish: the closer, the faster round
+      if (!still) t.angle += dt * Math.min(2.6, 0.3 * (3.9 / d) ** 1.5);
+      const x = cx + Math.cos(t.angle) * d * r;
+      const y = cy + Math.sin(t.angle) * d * r * TILT;
+      const stage = Math.max(0, stageAt(p));
+      let col;
+      if (stage === 4) {
+        const from = STAGES[3].until;
+        col = Math.min(FRAMES_IN[4] - 1, Math.floor(((p - from) / (1 - from)) * FRAMES_IN[4]));
+      } else {
+        col = Math.floor(clock * STAGES[stage].fps) % FRAMES_IN[stage];
+      }
+      // a little smaller on the far side, gone into the dark at the end
+      const depth = 1 + Math.sin(t.angle) * 0.08;
+      const fade = t.gone > 0 ? 0 : Math.min(1, p * 40, (1 - p) * 14 + 0.05);
+      const shrink = stage === 4 ? 1 - ((p - STAGES[3].until) / (1 - STAGES[3].until)) * 0.55 : 1;
+      const h = r * 1.15 * depth * shrink;
+      const w = (h * FW) / FH;
+      // the stretched frames point at the hole
+      const turn = stage === 4 ? Math.atan2(cy - y, cx - x) : 0;
+      Object.assign(box.style, {
+        transform: `translate(${x - w / 2}px, ${y - h / 2}px)`,
+        width: `${w}px`,
+        height: `${h}px`,
+        opacity: String(fade),
+        // behind the black hole on the far side, in front on the near side
+        zIndex: Math.sin(t.angle) < 0 ? "0" : "1",
+        pointerEvents: fade > 0.3 ? "auto" : "none",
+      });
+      Object.assign(sprite.current.style, {
+        backgroundSize: `${w * SHEET_COLS}px ${h * SHEET_ROWS}px`,
+        backgroundPosition: `${-col * w}px ${-stage * h}px`,
+        transform: turn ? `rotate(${turn}rad)` : "",
+      });
+      frame = requestAnimationFrame(tick);
     };
-    step.current();
-    return () => window.clearTimeout(timer.current);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => () => window.clearTimeout(hideMessage.current), []);
 
   const talk = () => {
     const seconds = speak();
-    // what he is busy with right now (or was, if he is between things)
-    const topic = ROW_TOPIC[poseRef.current[0]] ?? lastTopic;
-    // jump into the talking animation, then carry on where he was
-    if (step.current) {
-      window.clearTimeout(timer.current);
-      queue.current = [...talking(), ...hang(600), ...queue.current];
-      step.current();
-    }
+    const t = trip.current;
+    const stage = Math.max(0, stageAt(Math.min(t.p, 1)));
+    // a click pulls him a little way back out
+    t.p = Math.max(0, t.p - 0.12);
     const id = Date.now();
     const count = Math.max(2, Math.min(4, Math.round(seconds / 0.3)));
     setNotes((list) => [
       ...list,
-      {
-        id,
-        glyphs: Array.from({ length: count }, (_, i) => (i % 2 ? "♫" : "♪")),
-      },
+      { id, glyphs: Array.from({ length: count }, (_, i) => (i % 2 ? "♫" : "♪")) },
     ]);
-    window.setTimeout(
-      () => setNotes((list) => list.filter((n) => n.id !== id)),
-      1800,
-    );
-    const plain =
-      topic && Math.random() < 0.5
-        ? pick(ACTIVITY_LINES[topic])
-        : pick(MESSAGES);
-    setMessage({ id, plain, cipher: toHex(plain), open: false });
+    window.setTimeout(() => setNotes((list) => list.filter((n) => n.id !== id)), 1800);
+    const plain = Math.random() < 0.5 ? pick(STAGE_LINES[stage]) : pick(MESSAGES);
+    // the message box sits by Flint, kept on screen
+    const b = el.current.getBoundingClientRect();
+    const left = Math.max(8, Math.min(b.left, window.innerWidth - 440));
+    const top = Math.min(b.bottom + 6, window.innerHeight - 80);
+    setMessage({ id, plain, cipher: toHex(plain), open: false, left, top });
     window.clearTimeout(hideMessage.current);
     hideMessage.current = window.setTimeout(() => setMessage(null), 9000);
   };
@@ -427,26 +438,18 @@ export default function LockFlint({ label }) {
   };
 
   return (
-    <span className="lockflint">
-      <span
-        className="lockflint__sprite"
-        style={{
-          "--sheet": `url(${SHEET})`,
-          "--frame": pose[1],
-          "--row": pose[0],
-        }}
-        aria-hidden="true"
-      />
-      <Link className="site-logo lockflint__logo" to="/" aria-label={label} />
+    <>
       <button
+        ref={el}
         type="button"
-        className="lockflint__flint"
+        className="spaceflint"
         onClick={talk}
         aria-label="Say hi to Flint"
         title="say hi to flint"
       >
+        <span ref={sprite} className="spaceflint__sprite" style={{ backgroundImage: `url(${SHEET})` }} />
         {notes.map((n) => (
-          <span key={n.id} className="lockflint__notes" aria-hidden="true">
+          <span key={n.id} className="spaceflint__notes" aria-hidden="true">
             {n.glyphs.map((g, i) => (
               <span key={i} style={{ animationDelay: `${i * 0.12}s` }}>
                 {g}
@@ -460,32 +463,26 @@ export default function LockFlint({ label }) {
         <button
           key={message.id}
           type="button"
-          className={"lockflint__msg" + (message.open ? " is-open" : "")}
+          className={"spaceflint__msg" + (message.open ? " is-open" : "")}
+          style={{ left: message.left, top: message.top }}
           onClick={decrypt}
           title={message.open ? undefined : "click to decrypt"}
           aria-label={
-            message.open
-              ? `Flint says: ${message.plain}`
-              : "Encrypted message from Flint, click to decrypt"
+            message.open ? `Flint says: ${message.plain}` : "Encrypted message from Flint, click to decrypt"
           }
         >
           {message.open ? (
             <>
-              flint:{" "}
-              <Decrypt
-                text={message.plain}
-                from={message.cipher}
-                duration={700}
-              />
+              flint: <Decrypt text={message.plain} from={message.cipher} duration={700} />
             </>
           ) : (
             <>
-              <span className="lockflint__cipher">{message.cipher}</span>
+              <span className="spaceflint__cipher">{message.cipher}</span>
               <span className="muted">(decrypt)</span>
             </>
           )}
         </button>
       )}
-    </span>
+    </>
   );
 }

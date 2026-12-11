@@ -1,56 +1,35 @@
-/* The logo: the padlock with Flint on it or under it. The box keeps the
-   header's layout the size of the old logo; the sprite spills out of it
-   (Flint hanging or playing below) without moving anything. */
-.lockflint {
-  position: relative;
-  display: inline-block;
-  width: 42px;
-  height: 44px;
-  flex-shrink: 0;
+/* Flint, drifting round Gargantua. Placed and sized from JS every frame (see
+   Flint.jsx); fixed to the screen like the background he lives in. */
+.spaceflint {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: none;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  will-change: transform, opacity;
 }
 
-/* one 144x160 frame shown at 117x130 (13/16), placed so the lock sits in the box */
-.lockflint__sprite {
-  --s: 117px;
-  --h: 130px;
+.spaceflint__sprite {
   position: absolute;
-  left: -35px;
-  top: -9px;
-  width: var(--s);
-  height: var(--h);
-  background-image: var(--sheet);
+  inset: 0;
   background-repeat: no-repeat;
-  background-size: calc(var(--s) * 7) calc(var(--h) * 6);
-  background-position: calc(var(--s) * var(--frame) * -1) calc(var(--h) * var(--row) * -1);
   image-rendering: auto;
   pointer-events: none;
 }
 
-/* the lock and hook: the link home */
-.lockflint__logo {
-  position: absolute;
-  inset: -4px 4px 4px;
-}
-
-/* Flint, below the lock: click him to talk */
-.lockflint__flint {
-  position: absolute;
-  left: -24px;
-  top: 38px;
-  width: 90px;
-  height: 80px;
-}
-
-.lockflint__flint:hover ~ .lockflint__sprite,
-.lockflint:has(.lockflint__flint:hover) .lockflint__sprite {
+.spaceflint:hover .spaceflint__sprite,
+.spaceflint:focus-visible .spaceflint__sprite {
   filter: drop-shadow(0 0 4px var(--accent));
 }
 
 /* notes floating up beside Flint when he talks */
-.lockflint__notes {
+.spaceflint__notes {
   position: absolute;
   left: 100%;
-  top: 6px;
+  top: 0;
   display: flex;
   gap: 4px;
   pointer-events: none;
@@ -58,7 +37,7 @@
   color: var(--accent);
 }
 
-.lockflint__notes span {
+.spaceflint__notes span {
   display: inline-block;
   opacity: 0;
   animation: flint-note 1.3s ease-out forwards;
@@ -78,16 +57,14 @@
   }
 }
 
-/* what Flint said, in hex until clicked: a small box beside him */
-.lockflint__msg {
-  position: absolute;
+/* what Flint said, in hex until clicked: a small box by him, over the page */
+.spaceflint__msg {
+  position: fixed;
   z-index: 5;
-  top: 124px;
-  left: -8px;
   display: flex;
   gap: 6px;
   width: max-content;
-  max-width: min(420px, calc(100vw - 32px));
+  max-width: min(420px, calc(100vw - 16px));
   padding: 2px 8px;
   font-size: 12px;
   line-height: 1.6;
@@ -97,25 +74,25 @@
   border: 1px solid var(--rule);
 }
 
-.lockflint__msg:hover {
+.spaceflint__msg:hover {
   border-color: var(--accent-deep);
   color: var(--ink);
 }
 
 /* the hex stays on one line, cut short, so "(decrypt)" is always visible */
-.lockflint__cipher {
+.spaceflint__cipher {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.lockflint__msg .muted {
+.spaceflint__msg .muted {
   flex-shrink: 0;
 }
 
 /* decrypted, the whole line shows, wrapping if it needs to */
-.lockflint__msg.is-open {
+.spaceflint__msg.is-open {
   display: block;
   color: var(--accent);
   overflow-wrap: anywhere;

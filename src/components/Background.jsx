@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import SpaceFlint from './Flint.jsx'
+import { gargantua } from './gargantua.js'
 import './Background.css'
 
 // The page background: a nod to Project Hail Mary, drawn on one canvas at a
@@ -44,7 +46,7 @@ const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
 const rand = (min, max) => min + Math.random() * (max - min)
 
 // Clicks on these belong to the page, not to the background.
-const INTERACTIVE = 'a, button, input, textarea, select, summary, label, img, video, iframe, pre, code'
+const INTERACTIVE = '.spaceflint, a, button, input, textarea, select, summary, label, img, video, iframe, pre, code'
 
 // The padlock constellation, in its own units (scaled when drawn). The body
 // is a box with a star for the keyhole; the shackle is closed.
@@ -584,6 +586,7 @@ export default function Background() {
     const paintHole = (time) => {
       if (world.compact) {
         hc.style.display = 'none'
+        gargantua.visible = false
         return
       }
       const r = world.garg.r
@@ -598,6 +601,7 @@ export default function Background() {
         if (world.garg.x < r * 1.2) {
           world.garg.x = -999 // out of the way, for the lensing too
           hc.style.display = 'none'
+          gargantua.visible = false
           return
         }
       }
@@ -620,6 +624,7 @@ export default function Background() {
       const cx = world.garg.x - Math.round(world.garg.x - boxW / 2)
       const cy = world.garg.y - Math.round(world.garg.y - boxH / 2)
       drawGargantuaSmooth(hctx, cx, cy, r, time, 1 / SCALE)
+      Object.assign(gargantua, { x: world.garg.x * SCALE, y: world.garg.y * SCALE, r: r * SCALE, visible: true })
     }
     resize()
     window.addEventListener('resize', resize)
@@ -678,6 +683,8 @@ export default function Background() {
   return (
     <>
       <canvas ref={canvas} className="bg" aria-hidden="true" />
+      {/* between the two canvases: behind Gargantua on the far side of his orbit */}
+      <SpaceFlint />
       {/* positioned here as well as in the CSS, so it can never push the page down */}
       <canvas
         ref={hole}

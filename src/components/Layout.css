@@ -2,11 +2,15 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  /* room below for Flint hanging off the lock or playing under it */
-  padding: 24px 0 36px;
+  padding: 28px 0 0;
 }
 
 .site-logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.site-logo img {
   display: block;
 }
 
@@ -72,6 +76,3 @@
   color: var(--accent);
 }
 
-.site-footer__keys {
-  white-space: nowrap;
-}

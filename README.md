@@ -2,7 +2,7 @@
 
 Personal site, built with React + Vite + React Router. Simple on purpose: one
 narrow centred column, everything in JetBrains Mono, blue as the only
-colour. The logo is a blue padlock with Flint hanging from it.
+colour. The logo is a blue padlock.
 
 Pages: me (`/`), experience, projects, write-ups and blog. The home page is just
 the name, a photo, a motto and a few short lines (studies, the Natas level I'm
@@ -32,15 +32,15 @@ empty space releases a burst of light. Clicks on links, buttons and images are
 left alone. The scene is faded out behind the text; on phones only the stars
 are drawn.
 
-The logo is a blue padlock with Flint, a rock-shelled alien, living on it
-(`src/assets/flint-lock.webp`: 6 rows of 7 frames cut from a sprite sheet and
-aligned so the padlock never moves; Vite fingerprints the file so a cached old
-sheet never meets new frame sizes). Between pauses hanging from it he picks the
-lock open and repairs it, swings on it, or drops underneath to play guitar on a
-rock or make a goalkeeper save. The lock links home. Click him and he answers in his musical language (an ocarina-like voice with
+Flint, a rock-shelled alien, lives in the space scene: he drifts round
+Gargantua on a tilted orbit, passing behind it on the far side, and slowly falls
+in (`src/assets/flint-space.webp`: floating, tugged, flailing, spinning and
+finally spaghettified at the horizon), then drifts in again from far out. He
+only shows when Gargantua does. Click him and he answers in his musical language (an ocarina-like voice with
 low hums and clucks), and what he said appears as hex bytes you can click to
 decrypt: one of about seventy-five original lines, mostly security and space
-jokes, and often about whatever he is busy with.
+jokes, and often about how close he is to the black hole. Each click also pulls
+him a little way back out.
 Gargantua stays in the left margin, sliding further left or hiding when the
 content column needs the room.
 
@@ -97,12 +97,11 @@ src/
   index.css                 Colours, fonts, the list style, tags, glitch effect.
   main.jsx                  Entry point, plus a note in the console.
   App.jsx                   Routes: /, /experience, /projects, /writeups, /writeups/<id>, /blog.
-  hooks/
-    useKeyboardShortcuts.js Page and contact shortcuts.
   components/
     Layout.jsx              Header (padlock + nav), footer.
     Sprite.jsx              Draws a sprite from sprites.js as crisp SVG squares.
-    Flint.jsx               The logo: Flint hanging from the padlock, picking and fixing it; talks on click.
+    Flint.jsx               Flint drifting round Gargantua and falling in; talks on click.
+    gargantua.js            Gargantua's on-screen position, shared by Background and Flint.
     Background.jsx          Pixel canvas: Gargantua, Tau Ceti, the Petrova line, Adrian.
     PageHead.jsx            Sprite and glitching title at the top of each page.
     Decrypt.jsx             Scrambled text that settles into place.
@@ -221,11 +220,3 @@ To edit this template in the Typst web app, upload `cv/resume.typ` and
 `src/content.json` with the same folder structure. Its default output is the
 concise CV; locally the build script sets `--input version=extended` for the
 extended version.
-
-## Keyboard shortcuts
-
-`h` → home · `x` → Experience · `p` → Projects · `w` → Write-ups · `b` → Blog ·
-`e` → email · `g` → GitHub · `l` → LinkedIn. Disabled while a
-modifier key (Cmd/Ctrl/Alt) is held or a form field is focused. Defined in
-`useKeyboardShortcuts.js` - add more by extending `ROUTE_KEYS` or `LINK_KEYS`.
-
