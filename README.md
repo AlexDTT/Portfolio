@@ -20,19 +20,16 @@ to Project Hail Mary and Interstellar, drawn as a pixel canvas: a slow
 starfield, Gargantua on the left (a thin bright disk across it and the lensed
 halo over and under it, swallowing stars that pass too close), Tau Ceti in the
 top-right corner, the Petrova line (Astrophage migrating between Tau Ceti and
-the planet Adrian), and the
-Hail Mary as a small rocket that flies in now and then and is bent, slung round
-or swallowed by Gargantua's gravity. All of it is original pixel art.
+the planet Adrian). All of it is original pixel art.
 
 The space scene carries a few security nods. The padlock from the logo hides
 in the stars as a constellation (top left), locked shut. Gargantua doubles as a blackhole route, the real defence that silently
-drops unwanted traffic: hovering it shows `0.0.0.0/0 → null0`, and a rocket
-that falls in is reported as dropped. The rocket is a payload you can steer:
-grab it, pull back like a slingshot and let go to send it off on a new course. The mouse
+drops unwanted traffic: hovering it shows `0.0.0.0/0 → null0`. Its gravity
+also lenses the stars behind it into short arcs. The mouse
 acts as an infrared source, so nearby Astrophage swarm to it, and clicking
 empty space releases a burst of light. Clicks on links, buttons and images are
 left alone. The scene is faded out behind the text; on phones only the stars
-and the rocket are drawn.
+are drawn.
 
 Under the home page intro, Flint, a rock-shelled alien, walks along a faint
 ground line, animated from a six-frame walk cycle in each direction
@@ -101,7 +98,7 @@ src/
     Layout.jsx              Header (padlock + nav), footer.
     Sprite.jsx              Draws a sprite from sprites.js as crisp SVG squares.
     Flint.jsx               Flint under the home page intro: walks (sprite sheet), talks, sends hex.
-    Background.jsx          Pixel canvas: Gargantua, Tau Ceti, the Petrova line, Adrian, the rocket.
+    Background.jsx          Pixel canvas: Gargantua, Tau Ceti, the Petrova line, Adrian.
     PageHead.jsx            Sprite and glitching title at the top of each page.
     Decrypt.jsx             Scrambled text that settles into place.
     EmailReveal.jsx         ROT13 email that decrypts on click.

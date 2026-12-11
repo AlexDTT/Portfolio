@@ -9,16 +9,12 @@ import './Background.css'
 //  - Tau Ceti, top right, with a flickering corona
 //  - the Petrova line: Astrophage migrating along a curve between Tau Ceti and
 //    the planet Adrian
-//  - the Hail Mary flying in now and then, bent (or swallowed) by Gargantua's
-//    gravity
 // The padlock from the logo hides in the stars as a constellation (top left).
-// Gargantua doubles as a 'blackhole route': hovering
-// it shows the route, and a rocket that falls in is dropped traffic. The
-// rocket is a payload you can steer: drag it back like a slingshot and let go.
+// Gargantua doubles as a 'blackhole route': hovering it shows the route, and
+// stars behind it are lensed into short arcs.
 // The mouse is an infrared source: Astrophage nearby leave the line and swarm
 // to it, then drift back. A click on empty space releases a burst of light.
-// The ships are original pixel drawings, not the film's designs. CSS fades
-// the middle of the canvas out so the text stays easy to read.
+// Everything is an original pixel drawing. CSS fades the middle of the canvas out so the text stays easy to read.
 
 const SCALE = 3 // CSS pixels per canvas pixel
 const FPS = 30
@@ -49,77 +45,6 @@ const rand = (min, max) => min + Math.random() * (max - min)
 
 // Clicks on these belong to the page, not to the background.
 const INTERACTIVE = 'a, button, input, textarea, select, summary, label, img, video, iframe, pre, code'
-
-// The Hail Mary, facing right: three bell nozzles and an engine block at the
-// back, a long fuel tank on struts with solar panels above and below, a
-// lattice section, the crew module with pods and small lights, and a rounded
-// nose with a window. An original pixel drawing.
-const HAIL_MARY = {
-  palette: {
-    n: '#3a3d4c',
-    N: '#ff9a3c',
-    g: '#8b93a8',
-    G: '#c4c9d6',
-    H: '#e6e9f0',
-    d: '#5a6075',
-    t: '#6b7186',
-    s: '#3c4a6b',
-    S: '#6d80aa',
-    l: '#ffb347',
-    w: '#7fd6ff',
-  },
-  rows: [
-    '.............SssSssSss........Gggg........',
-    '...GGGdGGG...SssSssSss........gggd........',
-    'nn.gggdggg.......t...........HHHHgHHHH....',
-    'NnngggdglgtttttttttttttttddddGGGGgGGGGHH..',
-    'nn.ddddddd.HHHHgHHHgHHHH.GddGGGGGgGGGGHHH.',
-    'nn.gggdggg.GGGGgGGGgGGGG.dGGdGGlGgGGGGGwwG',
-    'Nnngggdggg.GGGGgGGGgGGGG.dGGdGGGGgGGGGGwGG',
-    'nn.gggdggg.GGGGgGGGgGGGG.GddGGGGGgGGGGGGGG',
-    'nn.ddddddd.ggggggggggggg.GddGGGGGgGlGGGGG.',
-    'NnngggdglgtttttttttttttttddddGGGGgGGGGGG..',
-    'nn.gggdggg.......t...........ggggggggg....',
-    '...ddddddd...SssSssSss........Gggg........',
-    '.............SssSssSss........gggd........',
-  ],
-}
-
-// Draws a sprite rotated by `angle` around its centre, by sampling the sprite
-// for every canvas pixel it covers (so a turned rocket has no gaps).
-function drawRotated(ctx, sprite, cx, cy, angle, alpha) {
-  const sw = sprite.rows[0].length
-  const sh = sprite.rows.length
-  const cos = Math.cos(angle)
-  const sin = Math.sin(angle)
-  const reach = Math.ceil(Math.hypot(sw, sh) / 2)
-  ctx.globalAlpha = alpha
-  for (let py = -reach; py <= reach; py += 1) {
-    for (let px = -reach; px <= reach; px += 1) {
-      const u = Math.round(px * cos + py * sin + sw / 2 - 0.5)
-      const v = Math.round(-px * sin + py * cos + sh / 2 - 0.5)
-      const ch = sprite.rows[v]?.[u]
-      if (!ch || ch === '.') continue
-      ctx.fillStyle = sprite.palette[ch]
-      ctx.fillRect(Math.round(cx) + px, Math.round(cy) + py, 1, 1)
-    }
-  }
-  ctx.globalAlpha = 1
-}
-
-function drawSprite(ctx, sprite, x, y, flip, alpha, blink) {
-  const width = sprite.rows[0].length
-  ctx.globalAlpha = alpha
-  sprite.rows.forEach((row, j) => {
-    ;[...row].forEach((ch, i) => {
-      if (ch === '.') return
-      if (ch === 'l' && !blink) return
-      ctx.fillStyle = sprite.palette[ch]
-      ctx.fillRect(Math.round(x + (flip ? width - 1 - i : i)), Math.round(y + j), 1, 1)
-    })
-  })
-  ctx.globalAlpha = 1
-}
 
 // The padlock constellation, in its own units (scaled when drawn). The body
 // is a box with a star for the keyhole; the shackle is closed.
@@ -187,12 +112,12 @@ function drawGargantua(ctx, garg, t) {
   const r = garg.r
   const cx = Math.round(garg.x)
   const cy = Math.round(garg.y)
-  const gap = r * 1.16 // the dark gap around the shadow
-  const diskIn = r * 1.25
-  const diskOut = r * 3.3
-  const flat = 0.2 // how flat the disk looks from here
+  const gap = r * 1.18 // the dark gap around the shadow
+  const diskIn = r * 1.3
+  const diskOut = r * 4
+  const flat = 0.13 // how flat the disk looks from here
   const reachX = Math.ceil(diskOut + r * 0.4)
-  const reachY = Math.ceil(r * 2.1)
+  const reachY = Math.ceil(r * 1.9)
   const tone = (b) => (b > 0.74 ? C.diskHot : b > 0.5 ? C.diskWarm : b > 0.3 ? C.diskCool : C.diskDeep)
 
   for (let py = -reachY; py <= reachY; py += 1) {
@@ -204,7 +129,7 @@ function drawGargantua(ctx, garg, t) {
       const doppler = 0.78 + 0.22 * (-px / diskOut) // the side coming towards us is brighter
       // thickness of the lensed bands: broader over the top than under the bottom
       const up = d ? -py / d : 0
-      const lensOut = r * (1.62 + 0.22 * Math.max(0, up) + 0.08 * Math.max(0, -up))
+      const lensOut = r * (1.4 + 0.2 * Math.max(0, up) + 0.04 * Math.max(0, -up))
       let b = 0 // brightness of this pixel, 0 to 1
       let alpha = 1
 
@@ -234,9 +159,9 @@ function drawGargantua(ctx, garg, t) {
       } else {
         // a faint warm glow just outside the bands and the disk
         const edge = Math.min(d - lensOut, (u - diskOut) * flat * 3)
-        if (edge > r * 0.45) continue
+        if (edge > r * 0.3) continue
         b = 0.3
-        alpha = 0.12 * (1 - edge / (r * 0.45))
+        alpha = 0.08 * (1 - edge / (r * 0.3))
       }
       if (b <= 0.04) continue
       ctx.fillStyle = rgba(tone(Math.min(1, b)), alpha * Math.min(1, 0.45 + b))
@@ -268,9 +193,9 @@ function setup(w, h) {
 
   // Gargantua: the black hole on the left (drawn in drawGargantua)
   const garg = {
-    x: w * 0.11,
+    x: w * 0.12,
     y: h * 0.42,
-    r: Math.max(6, Math.min(w, h) * 0.04),
+    r: Math.max(7, Math.min(w, h) * 0.045),
   }
   const line = {
     a: { x: sun.x, y: sun.y },
@@ -296,21 +221,17 @@ function setup(w, h) {
     astrophage,
     pointer: { x: -999, y: -999, seen: -99 },
     waves: [],
-    ship: { active: false, nextAt: 4, x: 0, y: 0, vx: 0, vy: 0, flash: null },
     garg,
     lock: { x: w * 0.045, y: h * 0.08, s: 1.6 },
     // a short label shown next to things (see Background below)
     hint: null,
-    flashHint: null,
-    // while the rocket is being dragged: where the pointer is
-    aim: null,
-    // phones have no side margins, so only the stars and the rocket are drawn
+    // phones have no side margins, so only the stars are drawn
     compact: w * SCALE < 760,
   }
 }
 
 function draw(ctx, w, h, world, t, dt) {
-  const { stars, sun, adrian, line, astrophage, pointer, waves, ship, garg } = world
+  const { stars, sun, adrian, line, astrophage, pointer, waves, garg } = world
   ctx.clearRect(0, 0, w, h)
   const pointerActive = t - pointer.seen < 2.5
 
@@ -496,8 +417,6 @@ function draw(ctx, w, h, world, t, dt) {
     const overGarg = pointerActive && Math.hypot(pointer.x - garg.x, pointer.y - garg.y) < garg.r * 2.2
     if (overGarg) {
       world.hint = { text: '0.0.0.0/0 → null0 · blackhole route', x: garg.x, y: garg.y - garg.r * 1.8 }
-    } else if (world.flashHint && t < world.flashHint.until) {
-      world.hint = world.flashHint
     } else {
       world.hint = null
     }
@@ -543,101 +462,6 @@ function draw(ctx, w, h, world, t, dt) {
       }
     }
   }
-
-  // ---- the Hail Mary: flies in from the right and feels Gargantua's pull ----
-  if (dt) {
-    if (!ship.active && t >= ship.nextAt) {
-      // a new flight from the right edge, heading left
-      Object.assign(ship, {
-        active: true,
-        x: w + 15,
-        y: rand(h * 0.12, h * 0.75),
-        vx: -rand(10, 14),
-        vy: rand(-2.5, 2.5),
-      })
-    }
-    if (ship.active && !world.aim) {
-      const gx = garg.x - ship.x
-      const gy = garg.y - ship.y
-      const d = Math.hypot(gx, gy) || 1
-      // gravity: falls off with the square of the distance (capped near the hole)
-      const a = world.compact ? 0 : Math.min(45, (garg.r * garg.r * 70) / (d * d))
-      ship.vx += (gx / d) * a * dt
-      ship.vy += (gy / d) * a * dt
-      ship.x += ship.vx * dt
-      ship.y += ship.vy * dt
-      if (!world.compact && d < garg.r * 1.05) {
-        // swallowed: a short flash at the edge, then the next flight later
-        ship.flash = { x: ship.x, y: ship.y, until: t + 0.6 }
-        ship.active = false
-        ship.nextAt = t + rand(20, 40)
-        world.flashHint = {
-          text: 'dropped: hail-mary → null0',
-          x: garg.x,
-          y: garg.y - garg.r * 1.8,
-          until: t + 2.5,
-        }
-      } else if (ship.x < -40 || ship.x > w + 40 || ship.y < -40 || ship.y > h + 40) {
-        ship.active = false
-        ship.nextAt = t + rand(15, 35)
-      }
-    }
-  }
-  if (ship.flash && t < ship.flash.until) {
-    const life = (ship.flash.until - t) / 0.6
-    ctx.fillStyle = rgba(C.diskHot, life)
-    for (let k = 0; k < 10; k += 1) {
-      const a = (k / 10) * Math.PI * 2
-      ctx.fillRect(
-        Math.round(ship.flash.x + Math.cos(a) * (1 - life) * 6),
-        Math.round(ship.flash.y + Math.sin(a) * (1 - life) * 6),
-        1,
-        1,
-      )
-    }
-  }
-  // while aiming: a rubber band back to the pointer and the launch direction
-  const aim = world.aim
-  if (aim && ship.active) {
-    const lx = ship.x - aim.x
-    const ly = ship.y - aim.y
-    ctx.fillStyle = rgba(C.steel, 0.8)
-    dottedLine(ctx, ship.x, ship.y, aim.x, aim.y)
-    ctx.fillStyle = rgba(C.accent, 0.8)
-    dottedLine(ctx, ship.x, ship.y, ship.x + lx * 1.5, ship.y + ly * 1.5)
-  }
-  if (ship.active || (!dt && ship.x)) {
-    const heading = aim ? Math.atan2(ship.y - aim.y, ship.x - aim.x) : Math.atan2(ship.vy, ship.vx)
-    // three flame plumes, one per nozzle, plus a few sparks
-    const bx = -Math.cos(heading)
-    const by = -Math.sin(heading)
-    const half = 21 // half the ship's length: the nozzles are here
-    for (const lane of [-3, 0, 3]) {
-      const length = 9 + Math.floor(Math.random() * 4)
-      for (let k = 1; k <= length; k += 1) {
-        const f = k / length
-        // white-hot at the nozzle, gold, then orange as it fades out
-        const color = f < 0.25 ? C.diskHot : f < 0.55 ? C.diskWarm : C.diskCool
-        const width = f < 0.6 ? 1 : 0 // a little wider near the nozzle
-        for (let w = -width; w <= width; w += 1) {
-          ctx.fillStyle = rgba(color, Math.max(0, (1 - f) * (0.55 + 0.45 * Math.random()) * (w ? 0.5 : 1)))
-          ctx.fillRect(
-            Math.round(ship.x + bx * (half + k) - by * (lane + w * 0.8)),
-            Math.round(ship.y + by * (half + k) + bx * (lane + w * 0.8)),
-            1,
-            1,
-          )
-        }
-      }
-    }
-    for (let k = 0; k < 4; k += 1) {
-      const along = half + 6 + Math.random() * 10
-      const across = (Math.random() - 0.5) * 12
-      ctx.fillStyle = rgba(C.diskWarm, 0.3 + 0.5 * Math.random())
-      ctx.fillRect(Math.round(ship.x + bx * along - by * across), Math.round(ship.y + by * along + bx * across), 1, 1)
-    }
-    drawRotated(ctx, HAIL_MARY, ship.x, ship.y, heading, 0.95)
-  }
 }
 
 export default function Background() {
@@ -662,7 +486,6 @@ export default function Background() {
       c.width = w
       c.height = h
       world = setup(w, h)
-      if (still) Object.assign(world.ship, { x: w * 0.3, y: h * 0.2, vx: -1, vy: 0 })
       draw(ctx, w, h, world, 0, 0)
     }
     resize()
@@ -670,37 +493,15 @@ export default function Background() {
 
     // ---- the mouse ----
     const onPage = (e) => e.target instanceof Element && e.target.closest(INTERACTIVE)
-    const setCursor = (value) => {
-      document.documentElement.style.cursor = value
-    }
-    const onShip = (x, y) => world.ship.active && Math.hypot(x - world.ship.x, y - world.ship.y) < 16
     const onMove = (e) => {
       const x = e.clientX / SCALE
       const y = e.clientY / SCALE
       world.pointer.x = x
       world.pointer.y = y
       world.pointer.seen = performance.now() / 1000
-      if (world.aim) {
-        world.aim = { x, y }
-        return
-      }
-      const grab = !still && !onPage(e) && onShip(x, y)
-      if (grab !== world.overShip) {
-        world.overShip = grab
-        setCursor(grab ? 'grab' : '')
-      }
     }
     const onDown = (e) => {
       if (still || e.button !== 0 || onPage(e)) return
-      const x = e.clientX / SCALE
-      const y = e.clientY / SCALE
-      // grab the rocket to steer it
-      if (onShip(x, y)) {
-        world.aim = { x, y }
-        setCursor('grabbing')
-        e.preventDefault()
-        return
-      }
       if (window.getSelection()?.toString()) return
       world.waves.push({
         x: e.clientX / SCALE,
@@ -709,41 +510,12 @@ export default function Background() {
         max: 70,
       })
     }
-    // let go: fire the rocket away from the pointer, like a slingshot
-    const onUp = () => {
-      const { aim, ship } = world
-      if (!aim) return
-      let vx = (ship.x - aim.x) * 1.2
-      let vy = (ship.y - aim.y) * 1.2
-      const speed = Math.hypot(vx, vy)
-      if (speed < 6) {
-        // barely pulled: keep the old course
-        vx = ship.vx
-        vy = ship.vy
-      } else if (speed > 40) {
-        vx = (vx / speed) * 40
-        vy = (vy / speed) * 40
-      }
-      ship.vx = vx
-      ship.vy = vy
-      world.aim = null
-      world.flashHint = {
-        text: 'payload redirected',
-        x: ship.x,
-        y: ship.y - 10,
-        until: performance.now() / 1000 + 1.5,
-      }
-      setCursor(world.overShip ? 'grab' : '')
-    }
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerdown', onDown)
-    window.addEventListener('pointerup', onUp)
     const removeAll = () => {
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onDown)
-      window.removeEventListener('pointerup', onUp)
-      setCursor('')
     }
     if (still) return removeAll
 

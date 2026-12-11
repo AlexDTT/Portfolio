@@ -51,9 +51,7 @@ const MESSAGES = [
   "Brute force attack, question? I have five arms. Good at brute force.",
 
   // space jokes
-  "Gargantua eat rocket. Sad sad sad.",
   "Black hole is /dev/null of space.",
-  "Payload go wrong way. Your fault, not physics.",
   "Tau Ceti warm. Good good good.",
   "How astronaut plan party, question? They planet.",
   "Space has no air. Also no wifi. Worse.",
