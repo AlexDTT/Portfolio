@@ -22,7 +22,7 @@
   background-repeat: no-repeat;
   background-size: calc(var(--s) * 10) calc(var(--h) * 4);
   background-position: calc(var(--s) * var(--frame) * -1) calc(var(--h) * var(--row) * -1);
-  image-rendering: pixelated;
+  image-rendering: auto;
   pointer-events: none;
 }
 

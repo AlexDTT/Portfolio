@@ -4,10 +4,10 @@ import Decrypt from "./Decrypt.jsx";
 import "./Flint.css";
 
 // Flint hanging from the padlock logo: a sprite sheet of 26x40-pixel frames,
-// ten per row (public/media/flint-lock.png): row 0 picking the lock until it
+// ten per row (public/media/flint-lock.webp): row 0 picking the lock until it
 // clicks open, row 1 fixing it and hanging it back up, row 2 swinging and
 // acrobatics, row 3 talking. Shown at 2 screen pixels per sprite pixel.
-const SHEET = `${import.meta.env.BASE_URL}media/flint-lock.png`;
+const SHEET = `${import.meta.env.BASE_URL}media/flint-lock.webp`;
 const PICK = 0;
 const FIX = 1;
 const SWING = 2;
