@@ -1,7 +1,7 @@
 import { Fragment, useEffect } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import Background from './Background.jsx'
-import Sprite from './Sprite.jsx'
+import LockFlint from './Flint.jsx'
 import useKeyboardShortcuts from '../hooks/useKeyboardShortcuts.js'
 import { profile } from '../data.js'
 import './Layout.css'
@@ -34,9 +34,7 @@ export default function Layout() {
       <Background />
       <div className={pathname === '/' ? 'wrap' : 'wrap wrap--wide'}>
         <header className="site-header">
-          <Link className="site-logo" to="/" aria-label={`${profile.name}, home`}>
-            <Sprite name="lock" px={2} />
-          </Link>
+          <LockFlint label={`${profile.name}, home`} />
           <nav className="site-nav" aria-label="Pages">
             {pages.map((p, i) => (
               <Fragment key={p.to}>

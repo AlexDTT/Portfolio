@@ -34,6 +34,27 @@ export const SPRITES = {
       '..dddddddddd..',
     ],
   },
+  // The same padlock, locked: the shackle's right leg back in the body.
+  lockClosed: {
+    palette: { k: BONE, b: ACCENT, d: ACCENT_DARK, h: DARK, r: STEEL },
+    rows: [
+      '....kkkkk.....',
+      '...kk...kk....',
+      '...k.....k....',
+      '...k.....k....',
+      '...k.....k....',
+      '...k.....k....',
+      '...k.....k....',
+      '.bbbbbbbbbbb..',
+      '.bbbbbbbbbbd..',
+      '.bbbbhhhbbbd..',
+      '.bbbbhhhbbbd..',
+      '.bbbbbhbbbbd..',
+      '.bbbbbhbbbbd..',
+      '.bbbbbbbbbbd..',
+      '..dddddddddd..',
+    ],
+  },
   // A beetle seen from above, in two walking frames (tripod gait).
   bug: {
     palette: { a: STEEL, h: '#1a2548', e: '#3ee6d2', p: ACCENT_DARK, q: ACCENT, s: '#2f56b8', l: '#101a3a', w: '#a9c8ff', k: '#7a83a8' },

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import Decrypt from "./Decrypt.jsx";
+import Sprite from "./Sprite.jsx";
 import "./Flint.css";
 
 // The walk cycle: a sprite sheet with six frames per row, walking left on the
@@ -7,9 +9,6 @@ import "./Flint.css";
 // size as the rest of the scene (public/media/flint-walk.png, 30x27 per frame).
 const SHEET = `${import.meta.env.BASE_URL}media/flint-walk.png`;
 const FRAMES = 6;
-const bodyWidth = (el) => el?.offsetWidth ?? 90;
-const SPEED = 24; // px per second while walking
-const STEP_EVERY = 4; // px walked between frames (a full stride is 6 frames)
 
 const reducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -269,95 +268,71 @@ function speak() {
   return time - begin + 0.2;
 }
 
-// Flint, a rock-shelled alien, wanders along a line under the intro: walks,
-// stops for a moment, sometimes turns round, and stops when hovered. Click
-// him and he answers in his musical language, with notes floating up.
-export default function Flint() {
-  const track = useRef(null);
-  const body = useRef(null);
-  const state = useRef({
-    x: 40,
-    dir: 1,
-    walked: 0,
-    pauseUntil: 0,
-    nextPause: 0,
-    hovered: false,
-  });
+// The logo with Flint beside it, picking the lock. Most of the time the
+// padlock is open, as in the logo. Every few seconds the shackle snaps shut,
+// Flint gets to work on it, and after a moment it pops open again with a
+// spark. Click him and he answers in his musical language, with notes
+// floating up and a hex message you can decrypt.
+export default function LockFlint({ label }) {
+  const [open, setOpen] = useState(true);
+  const [working, setWorking] = useState(false);
+  const [spark, setSpark] = useState(false);
   const [frame, setFrame] = useState(0);
-  const [row, setRow] = useState(1);
   const [notes, setNotes] = useState([]);
   const [message, setMessage] = useState(null);
   const hideMessage = useRef(null);
 
-  useEffect(() => () => window.clearTimeout(hideMessage.current), []);
-
+  // the lock cycle: open, snaps shut, picked, pops open
   useEffect(() => {
-    const s = state.current;
-    const place = () => {
-      if (body.current) body.current.style.transform = `translateX(${s.x}px)`;
-      setRow(s.dir < 0 ? 0 : 1);
-    };
-    place();
     if (reducedMotion()) return undefined;
-
-    let frame;
-    let last = performance.now();
-    s.nextPause = last + rand(2500, 6000);
-
-    const tick = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      const width = track.current?.clientWidth ?? 0;
-      if (!s.hovered && now >= s.pauseUntil) {
-        if (now >= s.nextPause) {
-          s.pauseUntil = now + rand(700, 2000);
-          s.nextPause = s.pauseUntil + rand(2500, 6000);
-          if (Math.random() < 0.35) s.dir *= -1;
-        } else {
-          const move = SPEED * dt * rand(0.7, 1.3);
-          s.x += move * s.dir;
-          const w = bodyWidth(body.current);
-          if (s.x < 0 || s.x > width - w) {
-            s.x = Math.max(0, Math.min(width - w, s.x));
-            s.dir *= -1;
-          }
-          s.walked += move;
-          if (s.walked >= STEP_EVERY) {
-            s.walked = 0;
-            setFrame((f) => (f + 1) % FRAMES);
-          }
-          place();
-        }
-      }
-      frame = requestAnimationFrame(tick);
+    let timer;
+    const later = (ms, fn) => {
+      timer = window.setTimeout(fn, ms);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    const cycle = () => {
+      later(rand(5000, 9000), () => {
+        setOpen(false);
+        later(400, () => {
+          setWorking(true);
+          later(rand(2500, 4500), () => {
+            setWorking(false);
+            setOpen(true);
+            setSpark(true);
+            later(700, () => {
+              setSpark(false);
+              cycle();
+            });
+          });
+        });
+      });
+    };
+    cycle();
+    return () => window.clearTimeout(timer);
   }, []);
+
+  // while working, run through his frames to look busy at the lock
+  useEffect(() => {
+    if (!working) {
+      setFrame(0);
+      return undefined;
+    }
+    const id = window.setInterval(() => setFrame((f) => (f + 1) % FRAMES), 130);
+    return () => window.clearInterval(id);
+  }, [working]);
+
+  useEffect(() => () => window.clearTimeout(hideMessage.current), []);
 
   const talk = () => {
     const seconds = speak();
     const id = Date.now();
-    const x = state.current.x + bodyWidth(body.current) / 2;
-    // one floating note per half second of speech, at least two
     const count = Math.max(2, Math.min(4, Math.round(seconds / 0.3)));
     setNotes((list) => [
       ...list,
-      {
-        id,
-        x,
-        glyphs: Array.from({ length: count }, (_, i) => (i % 2 ? "♫" : "♪")),
-      },
+      { id, glyphs: Array.from({ length: count }, (_, i) => (i % 2 ? "♫" : "♪")) },
     ]);
-    window.setTimeout(
-      () => setNotes((list) => list.filter((n) => n.id !== id)),
-      1800,
-    );
-
-    // the "transcript": what he said, as hex bytes, until you decrypt it
+    window.setTimeout(() => setNotes((list) => list.filter((n) => n.id !== id)), 1800);
     const plain = pick(MESSAGES);
-    const cipher = toHex(plain);
-    setMessage({ id, plain, cipher, x, open: false });
+    setMessage({ id, plain, cipher: toHex(plain), open: false });
     window.clearTimeout(hideMessage.current);
     hideMessage.current = window.setTimeout(() => setMessage(null), 9000);
   };
@@ -369,29 +344,53 @@ export default function Flint() {
   };
 
   return (
-    <div className="flint" ref={track}>
+    <span className="lockflint">
+      <button
+        type="button"
+        className={"lockflint__flint" + (working ? " is-working" : "")}
+        onClick={talk}
+        aria-label="Say hi to Flint"
+        title="say hi to flint"
+      >
+        <span
+          className="lockflint__sprite"
+          style={{ "--sheet": `url(${SHEET})`, "--frame": frame, "--row": 1 }}
+          aria-hidden="true"
+        />
+        {notes.map((n) => (
+          <span key={n.id} className="lockflint__notes" aria-hidden="true">
+            {n.glyphs.map((g, i) => (
+              <span key={i} style={{ animationDelay: `${i * 0.12}s` }}>
+                {g}
+              </span>
+            ))}
+          </span>
+        ))}
+      </button>
+
+      <Link className="site-logo" to="/" aria-label={label}>
+        <Sprite name={open ? "lock" : "lockClosed"} px={2} />
+        {spark && (
+          <span className="lockflint__spark" aria-hidden="true">
+            ✦
+          </span>
+        )}
+      </Link>
+
       {message && (
         <button
           key={message.id}
           type="button"
-          className={"flint__msg" + (message.open ? " is-open" : "")}
-          style={{ left: Math.max(0, message.x - 90) }}
+          className={"lockflint__msg" + (message.open ? " is-open" : "")}
           onClick={decrypt}
           title={message.open ? undefined : "click to decrypt"}
           aria-label={
-            message.open
-              ? `Flint says: ${message.plain}`
-              : "Encrypted message from Flint, click to decrypt"
+            message.open ? `Flint says: ${message.plain}` : "Encrypted message from Flint, click to decrypt"
           }
         >
           {message.open ? (
             <>
-              flint:{" "}
-              <Decrypt
-                text={message.plain}
-                from={message.cipher}
-                duration={700}
-              />
+              flint: <Decrypt text={message.plain} from={message.cipher} duration={700} />
             </>
           ) : (
             <>
@@ -400,40 +399,6 @@ export default function Flint() {
           )}
         </button>
       )}
-      {notes.map((n) => (
-        <span
-          key={n.id}
-          className="flint__notes"
-          style={{ left: n.x }}
-          aria-hidden="true"
-        >
-          {n.glyphs.map((g, i) => (
-            <span key={i} style={{ animationDelay: `${i * 0.12}s` }}>
-              {g}
-            </span>
-          ))}
-        </span>
-      ))}
-      <button
-        ref={body}
-        type="button"
-        className="flint__body"
-        onClick={talk}
-        onMouseEnter={() => {
-          state.current.hovered = true;
-        }}
-        onMouseLeave={() => {
-          state.current.hovered = false;
-        }}
-        aria-label="Say hi to Flint"
-        title="say hi to flint"
-      >
-        <span
-          className="flint__sprite"
-          style={{ "--sheet": `url(${SHEET})`, "--frame": frame, "--row": row }}
-          aria-hidden="true"
-        />
-      </button>
-    </div>
+    </span>
   );
 }
