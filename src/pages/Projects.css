@@ -65,6 +65,51 @@
   color: var(--ink-faint);
 }
 
+/* A made cover for projects without screenshots: same frame, same weight */
+.made {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  padding: 12px 14px;
+  background-color: var(--panel);
+  /* a faint pixel grid */
+  background-image: radial-gradient(var(--rule) 1px, transparent 1px);
+  background-size: 9px 9px;
+}
+
+.made__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.made__title {
+  margin-top: auto;
+  font-size: clamp(17px, 2vw, 21px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.made__where {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.made__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.made__stack .tag {
+  font-size: 11px;
+  line-height: 1.6;
+  background: var(--bg);
+}
+
 /* The opened project, spanning the whole row under its card */
 .panel {
   grid-column: 1 / -1;
@@ -123,28 +168,7 @@
   }
 }
 
-.project summary {
-  list-style: none;
-  cursor: pointer;
-}
-
-.project summary::-webkit-details-marker {
-  display: none;
-}
-
-.project summary:hover .list__title,
-.project details[open] .list__title {
-  color: var(--accent);
-}
-
-.project__body {
-  padding-top: 4px;
-}
-
 .project__lead {
   color: var(--ink);
 }
 
-.project__body > * {
-  margin-bottom: 12px;
-}

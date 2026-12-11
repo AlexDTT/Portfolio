@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Gallery, VideoPlayer } from '../components/Media.jsx'
 import PageHead from '../components/PageHead.jsx'
+import Sprite from '../components/Sprite.jsx'
 import { projects, universityProjects } from '../data.js'
 import './Projects.css'
 
@@ -33,8 +34,29 @@ function cover(p) {
   return null
 }
 
-const withPictures = all.filter((p) => cover(p))
-const without = all.filter((p) => !cover(p))
+// No screenshots (often client code that can't be shown): a cover made from the
+// project itself, in the same frame, so it weighs the same as the others.
+function MadeCover({ project }) {
+  return (
+    <span className="made">
+      <span className="made__top">
+        <span className="tag">{project.kind === 'uni' ? 'university' : /research/i.test(project.where) ? 'research' : 'work'}</span>
+        <Sprite name="cartridge" px={2} />
+      </span>
+      <span className="made__title">{project.title}</span>
+      <span className="made__where">{project.where}</span>
+      {project.stack?.length > 0 && (
+        <span className="made__stack">
+          {project.stack.slice(0, 4).map((tech) => (
+            <span key={tech} className="tag tag--dim">
+              {tech}
+            </span>
+          ))}
+        </span>
+      )}
+    </span>
+  )
+}
 
 function Links({ project }) {
   const links = [
@@ -94,12 +116,12 @@ export default function Projects() {
   const grid = useRef(null)
   const columns = useColumns(grid)
   const fromHash = hash.slice(1)
-  const [openId, setOpenId] = useState(withPictures.some((p) => p.id === fromHash) ? fromHash : null)
+  const [openId, setOpenId] = useState(all.some((p) => p.id === fromHash) ? fromHash : null)
 
-  const openIndex = withPictures.findIndex((p) => p.id === openId)
+  const openIndex = all.findIndex((p) => p.id === openId)
   // The panel goes after the last card in the open card's row.
-  const panelAfter = openIndex < 0 ? -1 : Math.min(withPictures.length - 1, Math.floor(openIndex / columns) * columns + columns - 1)
-  const open = withPictures[openIndex]
+  const panelAfter = openIndex < 0 ? -1 : Math.min(all.length - 1, Math.floor(openIndex / columns) * columns + columns - 1)
+  const open = all[openIndex]
 
   const toggle = (id) => setOpenId((current) => (current === id ? null : id))
 
@@ -110,7 +132,7 @@ export default function Projects() {
       </PageHead>
 
       <div className="shots" ref={grid}>
-        {withPictures.map((p, i) => {
+        {all.map((p, i) => {
           const pic = cover(p)
           const isOpen = p.id === openId
           return (
@@ -124,7 +146,7 @@ export default function Projects() {
                 onClick={() => toggle(p.id)}
               >
                 <span className="shot__frame">
-                  <img src={pic.src} alt={pic.alt} loading="lazy" />
+                  {pic ? <img src={pic.src} alt={pic.alt} loading="lazy" /> : <MadeCover project={p} />}
                   {p.video && <span className="shot__play">▶ video</span>}
                 </span>
                 <span className="shot__title">
@@ -155,29 +177,6 @@ export default function Projects() {
         })}
       </div>
 
-      <section className="section">
-        <h2>More projects · no screenshots yet</h2>
-        <ol className="list">
-          {without.map((p) => (
-            <li key={p.id} id={p.id} className="project">
-              <details open={hash === `#${p.id}`}>
-                <summary className="list__row">
-                  <span className="list__date">{year(p.period)}</span>
-                  <span className="list__title">
-                    {p.title} <span className="list__at">· {p.where}</span>
-                  </span>
-                  <span className="list__meta">
-                    <span className={'tag' + (p.kind === 'work' ? '' : ' tag--dim')}>{p.kind}</span>
-                  </span>
-                </summary>
-                <div className="list__body project__body">
-                  <Details project={p} />
-                </div>
-              </details>
-            </li>
-          ))}
-        </ol>
-      </section>
     </>
   )
 }
