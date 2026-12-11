@@ -37,8 +37,8 @@ Gargantua on a tilted orbit, passing behind it on the far side, and slowly falls
 in (`src/assets/flint-space.webp`: floating, tugged, flailing, spinning and
 finally spaghettified at the horizon), then drifts in again from far out. He
 only shows when Gargantua does. Click him and he answers in his musical language (an ocarina-like voice with
-low hums and clucks), and what he said appears enciphered (Vigenère, keyed
-with his home planet, ERID) until you click it to decrypt: one of about seventy-five original lines, mostly security and space
+low hums and clucks), and what he said appears enciphered (a Caesar shift)
+until you click it to decrypt: one of about seventy-five original lines, mostly security and space
 jokes, and often about how close he is to the black hole. Each click also pulls
 him a little way back out.
 Gargantua stays in the left margin, sliding further left or hiding when the

@@ -120,19 +120,17 @@ const STAGE_LINES = [
   ],
 ];
 
-// Every message goes out under the same cipher: Vigenère, keyed with his home
-// planet. Letters shift by E, R, I, D in turn; everything else stays put, so
-// the decrypt animation lines up letter for letter. Click it to decrypt.
-const KEY = "ERID";
-const CIPHER = `vigenère, key ${KEY}`;
-const encipher = (text) => {
-  let i = 0;
-  return text.replace(/[a-z]/gi, (ch) => {
+// Every message goes out under the same cipher: a Caesar shift of 3, as
+// Caesar used it. Letters move three places along the alphabet; everything
+// else stays put, so the decrypt animation lines up letter for letter. The
+// box only says "caesar": working out the shift is the puzzle.
+const SHIFT = 3;
+const CIPHER = "caesar";
+const encipher = (text) =>
+  text.replace(/[a-z]/gi, (ch) => {
     const base = ch <= "Z" ? 65 : 97;
-    const shift = KEY.charCodeAt(i++ % KEY.length) - 65;
-    return String.fromCharCode(base + ((ch.charCodeAt(0) - base + shift) % 26));
+    return String.fromCharCode(base + ((ch.charCodeAt(0) - base + SHIFT) % 26));
   });
-};
 
 // Flint's voice, inspired by how film sound designers have built alien voices: no electronic
 // beeps but organic, musical sounds. The main voice is a breathy ocarina
