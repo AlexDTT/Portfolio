@@ -624,7 +624,13 @@ export default function Background() {
   return (
     <>
       <canvas ref={canvas} className="bg" aria-hidden="true" />
-      <canvas ref={hole} className="bg__hole" aria-hidden="true" />
+      {/* positioned here as well as in the CSS, so it can never push the page down */}
+      <canvas
+        ref={hole}
+        className="bg__hole"
+        style={{ position: 'fixed', zIndex: 0, pointerEvents: 'none', display: 'none' }}
+        aria-hidden="true"
+      />
       {hint && (
         <span
           className="bg__hint"
