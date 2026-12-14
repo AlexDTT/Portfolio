@@ -101,6 +101,8 @@ src/
     Layout.jsx              Header (padlock + nav), footer.
     Sprite.jsx              Draws a sprite from sprites.js as crisp SVG squares.
     Flint.jsx               Flint drifting round Gargantua and falling in; talks on click.
+    flintLines.js           Flint's lines, and how he picks the next one (no repeats, fits the moment).
+    Santa.jsx               Santa flying through the background, December 2026 only.
     gargantua.js            Gargantua's on-screen position, shared by Background and Flint.
     Background.jsx          Pixel canvas: Gargantua, Tau Ceti, the Petrova line, Adrian.
     PageHead.jsx            Sprite and glitching title at the top of each page.

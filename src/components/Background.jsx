@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import SpaceFlint from './Flint.jsx'
+import Santa from './Santa.jsx'
 import { gargantua } from './gargantua.js'
 import './Background.css'
 
@@ -683,6 +684,7 @@ export default function Background() {
   return (
     <>
       <canvas ref={canvas} className="bg" aria-hidden="true" />
+      <Santa />
       {/* between the two canvases: behind Gargantua on the far side of his orbit */}
       <SpaceFlint />
       {/* positioned here as well as in the CSS, so it can never push the page down */}

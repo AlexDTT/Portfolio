@@ -1,0 +1,29 @@
+/* Santa's sky: the whole screen, behind the page. It fades behind the text
+   column like the pixel background does (.bg), so the text stays readable. */
+.santa {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 16%, rgba(0, 0, 0, 0.25) 32%, rgba(0, 0, 0, 0.25) 68%, #000 84%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 16%, rgba(0, 0, 0, 0.25) 32%, rgba(0, 0, 0, 0.25) 68%, #000 84%, #000 100%);
+}
+
+.santa__sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+
+/* no margins on a phone: text everywhere, so he stays faint all the way */
+@media (max-width: 760px) {
+  .santa {
+    opacity: 0.25;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
