@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import Decrypt from "./Decrypt.jsx";
 import SHEET from "../assets/flint-space.webp";
+import { createLines } from "./flintLines.js";
 import { gargantua } from "./gargantua.js";
 import "./Flint.css";
 
@@ -17,108 +19,22 @@ const reducedMotion = () =>
 const rand = (min, max) => min + Math.random() * (max - min);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-// What Flint says, sent enciphered. Click the message to decrypt it.
-// He talks simply: no articles, tripled words for emphasis and "question"
-// at the end of a question. All original lines, many of them jokes.
-const MESSAGES = [
-  // security jokes
-  "Why hacker cross road, question? Other side not validated.",
-  "Knock knock. Who there, question? ' OR 1=1 --",
-  "I tell UDP joke. Maybe you get. Maybe not.",
-  "I tell TCP joke. You get. You acknowledge. I tell again.",
-  "Exist 10 kinds of friend. Binary and not.",
-  "Password is 'password'. Bad bad bad.",
-  "Cookie say admin. Server believe. Stupid stupid stupid.",
-  "Never trust client. Never never never.",
-  "Sanitize input, friend. Always.",
-  "Patch Tuesday. Panic Wednesday.",
-  "I try admin admin. It work. Humans strange.",
-  "Two-factor good. I have five hands. Five factors.",
-  "Root access, question? I am rock. Always root.",
-  "Email say I win prize. I am alien. Suspicious.",
-  "Captcha ask: are you robot, question? I am rock. I click no.",
-  "Hash is one way. Like trip to Tau Ceti.",
-  "Encrypt everything. Even this sentence.",
-  "Bug in production. Not me. Different bug.",
-  "Rate limit. I wait. I am patient patient patient rock.",
-  "Error 418. I am not teapot. I am rock.",
-  "You try turning planet off and on, question?",
-  "Works on my planet.",
-  "Firewall is wall made of fire. Good name. Scary.",
-  "Zero-day exploit, question? Erid day is longer. Worse.",
-  "Phishing email want password. I do not even know what fish is.",
-  "SQL injection sound like medicine. Is not. Is poison.",
-  "Brute force attack, question? I have five arms. Good at brute force.",
-
-  // space jokes
-  "Black hole is /dev/null of space.",
-  "Tau Ceti warm. Good good good.",
-  "How astronaut plan party, question? They planet.",
-  "Space has no air. Also no wifi. Worse.",
-  "Light take years to arrive. Like my emails.",
-  "Orbit is falling and missing. Good good good trick.",
-  "I wave at star. Star not wave back. Rude.",
-  "Vacuum of space is bad. No sound. Cannot talk.",
-  "Relativity make time strange. Now my clock wrong.",
-  "Why star go to school, question? To get brighter. Stupid joke.",
-
-  // about me, Alex and the site
-  "I am not bug. I am friend.",
-  "You click me. Why, question?",
-  "Stop click. I have feelings. Five of them.",
-  "I float here all day. Is my job. Also my problem.",
-  "I have no eyes. I read source code by sound.",
-  "I talk in music. Is not singing. Is talking.",
-  "Hire Alex. Is good human.",
-  "Download CV, question? Good plan.",
-  "Natas level 18 hard, question? Alex try try try.",
-  "Alex find bug. Happy happy happy.",
-  "Alex break thing. Then fix thing. Is engineer.",
-  "Homelab is small universe. Alex is boss of it.",
-  "You read write-ups, question? Smart human.",
-  "Hex is easy. You decode fast. Good good good.",
-  "Sleep, human. I watch you sleep. Wait—humans find that weird. I watch stars.",
-  "You still clicking, question? Leaky brain.",
-  "I eat heavy metals. Your server rack look delicious.",
-  "Amaze! You found secret message.",
-];
-// Lines about how close he is to the black hole; about half his answers use these.
-const STAGE_LINES = [
-  [
-    "Nice view. Big black circle. Very very very calm.",
-    "I float. No lock. No hook. Freedom.",
-    "Gargantua, question? Is just big drain. Nothing to worry.",
-    "Space is quiet here. Too quiet.",
-    "I orbit. Is like falling, but with confidence.",
-  ],
-  [
-    "Something pull leg. All five legs.",
-    "Gravity is strong strong strong. I did not consent.",
-    "I drift closer. Is not my decision.",
-    "Tidal force, question? I prefer tidal friend.",
-    "Event horizon is like privacy policy. Nobody read. Everybody fall in.",
-  ],
-  [
-    "Help help help! Throw rope! Throw lock! Anything!",
-    "I reach. Nothing to grab. Space has no handle.",
-    "You click me. Good. Click more. Pull me out.",
-    "Escape velocity, question? I have walking velocity.",
-    "This is bad bad bad. Very bad orbit.",
-  ],
-  [
-    "I spin. Universe spin. Which is real, question?",
-    "Dizzy dizzy dizzy. Rock not made for spin cycle.",
-    "Time go slow here. One hour here, seven years for you. Hire Alex fast.",
-    "Spinning like bad password hash. No salt.",
-  ],
-  [
-    "I become spaghetti. Not good spaghetti.",
-    "Long long long Flint. Too long.",
-    "Information not lost. Is just very very stretched.",
-    "Black hole is /dev/null. I am being piped.",
-    "Goodbye, friend. See you on other side. Maybe.",
-  ],
-];
+// His lines, remembered for the visit so a reload doesn't make him repeat himself.
+const MEMORY = "flint-said";
+const recall = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(MEMORY)) ?? {};
+  } catch {
+    return {};
+  }
+};
+const remember = (lines) => {
+  try {
+    sessionStorage.setItem(MEMORY, JSON.stringify(lines.memory));
+  } catch {
+    // storage blocked: he just forgets on reload
+  }
+};
 
 // Every message goes out under the same cipher: a Caesar shift of 3, as
 // Caesar used it. Letters move three places along the alphabet; everything
@@ -342,6 +258,9 @@ export default function SpaceFlint() {
   const [notes, setNotes] = useState([]);
   const [message, setMessage] = useState(null);
   const hideMessage = useRef(null);
+  const { pathname } = useLocation();
+  const [lines] = useState(() => createLines(recall()));
+  const clicks = useRef([]); // when each click happened
 
   useEffect(() => {
     const still = reducedMotion();
@@ -452,7 +371,15 @@ export default function SpaceFlint() {
       { id, glyphs: Array.from({ length: count }, (_, i) => (i % 2 ? "♫" : "♪")) },
     ]);
     window.setTimeout(() => setNotes((list) => list.filter((n) => n.id !== id)), 1800);
-    const plain = Math.random() < 0.5 ? pick(STAGE_LINES[stage]) : pick(MESSAGES);
+    clicks.current.push(id);
+    const plain = lines.next({
+      stage,
+      clicks: lines.memory.count + 1, // this visit, reloads included
+      burst: clicks.current.filter((at) => id - at < 8000).length,
+      path: pathname,
+      hour: new Date().getHours(),
+    });
+    remember(lines);
     // the message box sits by Flint, kept on screen
     const b = el.current.getBoundingClientRect();
     const left = Math.max(8, Math.min(b.left, window.innerWidth - 440));
@@ -464,6 +391,10 @@ export default function SpaceFlint() {
   };
 
   const decrypt = () => {
+    if (message && !message.open) {
+      lines.read(message.plain);
+      remember(lines);
+    }
     setMessage((m) => m && { ...m, open: true });
     window.clearTimeout(hideMessage.current);
     // long enough to read it: a few seconds, plus a bit per character
