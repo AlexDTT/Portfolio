@@ -55,7 +55,7 @@ function Flight() {
         const x = -W + t * trip.speed
         if (x > window.innerWidth) {
           el.current.style.display = 'none'
-          timer = window.setTimeout(depart, rand(12000, 25000))
+          timer = window.setTimeout(depart, rand(4000, 9000))
           return
         }
         const y = window.innerHeight * (from + climb * (x / window.innerWidth)) + Math.sin(t * 1.6) * 6
@@ -70,7 +70,7 @@ function Flight() {
       frame = requestAnimationFrame(tick)
     }
 
-    timer = window.setTimeout(depart, 1500)
+    timer = window.setTimeout(depart, 800)
     return () => {
       window.clearTimeout(timer)
       cancelAnimationFrame(frame)
