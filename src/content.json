@@ -221,6 +221,14 @@
       "course": "Web Languages and Technologies",
       "period": "Mar 2026 - Jun 2026",
       "repo": null,
+      "summary": "A gym management web app built without frameworks, with areas for members, trainers and admins.",
+      "stack": [
+        "PHP",
+        "SQLite",
+        "JavaScript",
+        "HTML/CSS",
+        "REST API"
+      ],
       "points": [
         "Built without frameworks, in strict PHP, SQLite, semantic HTML, layered CSS and vanilla JavaScript with AJAX.",
         "Class enrollment with waitlists, personal training, equipment reservations, memberships, notifications and analytics, with separate areas for members, trainers and admins.",
@@ -311,6 +319,13 @@
       "course": "Software Engineering",
       "period": "Feb 2026 - Jun 2026",
       "repo": null,
+      "summary": "A campus app that matches FEUP students who need help with a subject to nearby students who can give it.",
+      "stack": [
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "Convex"
+      ],
       "points": [
         "Matches FEUP students who need help with a subject to nearby students who can give it, coordinates the help session live and rewards helpers with a karma economy.",
         "SOS requests, indoor campus maps, real-time offers and chat, QR check-in to verify sessions, reviews, badges, streaks, leaderboards, moderation and flows that handle being offline.",
@@ -365,6 +380,12 @@
       "repo": null,
       "link": "https://arcade.rgo.pt/#game=ninjix-e742f8bcdc75",
       "linkLabel": "play it in the browser",
+      "summary": "A tower-defense game for MINIX with a two-player mode, written in C on our own small engine.",
+      "stack": [
+        "C",
+        "MINIX 3",
+        "UART"
+      ],
       "points": [
         "A pixel-art tower-defense game and a small game engine in C for MINIX, driven by timer, keyboard, mouse, graphics and serial-port interrupts.",
         "A 60 Hz simulation and render loop with levels, waves, tower upgrades, enemy abilities, projectile pools, menus, profiling and our own PNG-to-XPM converter.",
@@ -396,6 +417,11 @@
       "course": "Algorithm Design",
       "period": "May 2026",
       "repo": "https://github.com/AlexDTT/CompilerRegisterAllocationProject",
+      "summary": "Decides which variables get the CPU's limited registers and which go to memory, by coloring a graph.",
+      "stack": [
+        "C++",
+        "Graphviz"
+      ],
       "points": [
         "Merges live ranges into webs, builds an interference graph and colors it with a limited number of registers.",
         "Several strategies to compare: baseline coloring, bounded spilling, live-range splitting, DSatur ordering, fast paths for simple graph classes and a guarded branch-and-bound refinement.",
@@ -451,6 +477,12 @@
       "course": "Algorithm Design",
       "period": "Mar 2026 - May 2026",
       "repo": "https://github.com/AlexDTT/MaxflowProject",
+      "summary": "Assigns reviewers to scientific papers by turning the problem into maximum flow.",
+      "stack": [
+        "C++",
+        "Doxygen",
+        "Graphviz"
+      ],
       "points": [
         "Models the assignment as a max-flow network that respects each reviewer's expertise and capacity, as well as how many reviews each paper needs.",
         "Ford-Fulkerson and Edmonds-Karp in C++, with batch and interactive modes, CSV parsing, exported assignments and an analysis of which papers are at risk when a reviewer drops out.",
@@ -493,6 +525,13 @@
       "course": "Software Design and Testing",
       "period": "Sep 2025 - Jan 2026",
       "repo": "https://github.com/FEUP-LDTS-2025/project-t08-g05",
+      "summary": "A 2D tank battle game with a terminal UI, for two players or against an AI.",
+      "stack": [
+        "Java",
+        "Lanterna",
+        "Gradle",
+        "JUnit"
+      ],
       "points": [
         "2D tank battles in Java with a terminal UI (Lanterna), local 1v1 multiplayer and a single-player AI.",
         "Bouncing projectiles with ricochets, destructible and indestructible walls, several maps, a map editor, menus, settings, sound, music and particles.",

@@ -93,10 +93,11 @@ add a rewrite rule so `/experience`, `/projects`, `/writeups` and `/blog` don't 
 src/
   content.json              Shared website/PDF content, skills, and CV selections.
   data.js                   Website exports, asset paths, level labels, OWASP Top 10 names.
+  projects.js               Every project in one shape, for the select screen and the project pages.
   sprites.js                Pixel-art sprites (padlock, bug, key, floppy, cartridge, ...).
   index.css                 Colours, fonts, the list style, tags, glitch effect.
   main.jsx                  Entry point, plus a note in the console.
-  App.jsx                   Routes: /, /experience, /projects, /writeups, /writeups/<id>, /blog.
+  App.jsx                   Routes: /, /experience, /projects, /projects/<id>, /writeups, /writeups/<id>, /blog.
   components/
     Layout.jsx              Header (padlock + nav), footer.
     Sprite.jsx              Draws a sprite from sprites.js as crisp SVG squares.
@@ -112,7 +113,8 @@ src/
   pages/
     Home.jsx                Name, photo, motto, a few lines, CV and contact links.
     Experience.jsx          Jobs as levels, then education.
-    Projects.jsx            Picture cards that open a panel below their row, then the projects without pictures.
+    Projects.jsx            The select screen: project list on the left, preview on the right.
+    Project.jsx             One project's page, /projects/<id>.
     Writeups.jsx            Each series as a list of levels with OWASP tags.
     WriteupSeries.jsx       One series: a level index, then every level in full.
     Blog.jsx                Posts (none yet).

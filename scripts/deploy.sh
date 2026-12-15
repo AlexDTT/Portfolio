@@ -8,6 +8,15 @@ BRANCH=gh-pages
 npm run build
 cp dist/index.html dist/404.html
 
+# A real file for each project page, so a shared link answers 200 instead of
+# falling back to 404.html (which works in a browser but breaks link previews).
+node -p 'const c = require("./src/content.json"); [...c.projects, ...c.universityProjects].map((p) => p.id).join("\n")' |
+  while read -r id; do
+    mkdir -p "dist/projects/$id"
+    cp dist/index.html "dist/projects/$id/index.html"
+  done
+cp dist/index.html dist/projects/index.html
+
 WORKTREE="$(mktemp -d)"
 cleanup() {
   git worktree remove --force "$WORKTREE" 2>/dev/null || true

@@ -4,6 +4,7 @@ import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
 import Experience from './pages/Experience.jsx'
 import Projects from './pages/Projects.jsx'
+import Project from './pages/Project.jsx'
 import Writeups from './pages/Writeups.jsx'
 import Blog from './pages/Blog.jsx'
 
@@ -18,6 +19,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/experience" element={<Experience />} />
           <Route path="/projects" element={<Projects />} />
+          <Route path="/projects/:projectId" element={<Project />} />
           <Route path="/writeups" element={<Writeups />} />
           <Route
             path="/writeups/:seriesId"

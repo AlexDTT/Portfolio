@@ -1,218 +1,199 @@
-/* Cards for the projects that have screenshots or a video */
-.shots {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px 24px;
-}
-
-.shot {
-  /* buttons centre their content; keep every card's content at the top */
+/* The select screen: filters, the list, and the selected project's preview */
+.select__filters {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-self: start;
-  width: 100%;
-  min-width: 0;
-  text-align: left;
+  gap: 8px;
+  margin-bottom: 18px;
 }
 
-.shot__frame {
-  position: relative;
-  display: block;
+.select__filters button {
+  padding: 2px 10px;
+  font-size: 13px;
+  color: var(--ink-faint);
   border: 1px solid var(--rule);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.shot__frame img {
+.select__filters button:hover {
+  color: var(--ink);
+}
+
+.select__filters button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent-deep);
+}
+
+.select {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.select__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.select__list li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.select__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 10px 10px 8px;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.select__cursor {
+  font-size: 10px;
+  color: var(--accent);
+  opacity: 0;
+}
+
+.select__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.select__year {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+.select__row.is-on {
+  color: var(--ink);
+  background: var(--panel);
+}
+
+.select__row.is-on .select__cursor {
+  opacity: 1;
+  animation: select-blink 1.1s steps(1) infinite;
+}
+
+@keyframes select-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.select__stage {
+  position: sticky;
+  top: 24px;
+  display: grid;
+}
+
+.select__stage .preview {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.select__stage .preview.is-on {
+  visibility: visible;
+}
+
+.preview {
+  min-width: 0;
+}
+
+/* One frame for every picture, with faint scanlines over it */
+.screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--accent-deep);
+  box-shadow: 6px 6px 0 0 var(--accent-deep);
+}
+
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+.screen img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: 100%;
   object-fit: cover;
   object-position: top;
 }
 
-.shot:hover .shot__frame,
-.shot.is-open .shot__frame {
-  border-color: var(--accent-deep);
-  box-shadow: 5px 5px 0 0 var(--accent-deep);
+.screen__art {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background-image: radial-gradient(var(--rule) 1px, transparent 1px);
+  background-size: 9px 9px;
 }
 
-.shot__play {
+.screen__tag {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  padding: 0 6px;
+  z-index: 1;
+  left: 10px;
+  top: 10px;
+  padding: 0 7px;
   font-size: 12px;
   color: #fff;
   background: var(--accent-deep);
 }
 
-.shot__title,
-.shot__where {
-  /* one line each, so every card is the same height */
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.screen__tag--video {
+  top: auto;
+  bottom: 10px;
 }
 
-/* inline, so a long title still ends in an ellipsis */
-.shot__title .glitch {
-  display: inline;
-}
-
-.shot__title {
-  display: block;
-  margin-top: 12px;
+.preview__title {
+  margin: 24px 0 6px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--ink);
 }
 
-.shot:hover .shot__title,
-.shot.is-open .shot__title {
-  color: var(--accent);
+.preview__summary {
+  margin-bottom: 8px;
+  color: var(--ink-soft);
 }
 
-.shot:hover .glitch::before,
-.shot:hover .glitch::after {
-  animation: glitch-shift 0.3s steps(2) 1 forwards;
-}
-
-.shot__where {
-  display: block;
+.preview__credits {
+  margin-bottom: 12px;
   font-size: 13px;
   color: var(--ink-faint);
 }
 
-/* A made cover for projects without screenshots: same frame, same weight */
-.made {
-  display: flex;
-  flex-direction: column;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  padding: 12px 14px;
-  background-color: var(--panel);
-  /* a faint pixel grid */
-  background-image: radial-gradient(var(--rule) 1px, transparent 1px);
-  background-size: 9px 9px;
-}
-
-.made__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.made__title {
-  margin-top: auto;
-  font-size: clamp(17px, 2vw, 21px);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--ink);
-}
-
-.made__where {
-  font-size: 12px;
-  color: var(--ink-soft);
-}
-
-.made__stack {
+.preview__stack {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-bottom: 16px;
 }
 
-.made__stack .tag {
-  font-size: 11px;
-  line-height: 1.6;
-  background: var(--bg);
-}
-
-/* The opened project, spanning the whole row under its card */
-.panel {
-  grid-column: 1 / -1;
-  padding: 22px 24px 8px;
-  border: 1px solid var(--accent-deep);
-  background: var(--panel);
-}
-
-.panel__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  margin-bottom: 14px;
-}
-
-.panel__title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.panel__close {
-  font-size: 13px;
-  color: var(--ink-faint);
-}
-
-.panel__close:hover {
+.preview__open {
+  display: inline-block;
+  padding: 5px 14px;
   color: var(--accent);
+  text-decoration: none;
+  border: 1px solid var(--accent-deep);
 }
 
-.panel__body {
-  max-width: 78ch;
-  color: var(--ink-soft);
-  font-size: 0.94em;
-}
-
-.panel__body > * {
-  margin-bottom: 14px;
-}
-
-.panel__body .project__lead {
-  color: var(--ink);
+.preview__open:hover {
+  color: #fff;
+  background: var(--accent-deep);
 }
 
 @media (max-width: 760px) {
-  .shots {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .select {
+    display: block;
   }
-}
 
-@media (max-width: 480px) {
-  .shots {
-    grid-template-columns: minmax(0, 1fr);
+  .preview--inline {
+    padding: 12px 8px 24px 0;
   }
-}
-
-.project__lead {
-  color: var(--ink);
-}
-
-.project__meta {
-  font-size: 13px;
-  color: var(--ink-faint);
-}
-
-/* same dashes as the jobs on the experience page */
-.project__points {
-  padding: 0;
-  list-style: none;
-}
-
-.project__points li {
-  position: relative;
-  padding-left: 16px;
-}
-
-.project__points li + li {
-  margin-top: 4px;
-}
-
-.project__points li::before {
-  content: '-';
-  position: absolute;
-  left: 0;
-  color: var(--accent-deep);
 }

@@ -1,0 +1,74 @@
+.project__back {
+  margin: 28px 0 0;
+  font-size: 13px;
+}
+
+.project .page-head {
+  margin: 24px 0 18px;
+}
+
+.project__credits {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+.project__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+
+.project__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.project__text {
+  max-width: 78ch;
+  margin-top: 32px;
+  color: var(--ink-soft);
+}
+
+/* same dashes as the jobs on the experience page */
+.project__text ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project__text li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.project__text li + li {
+  margin-top: 6px;
+}
+
+.project__text li::before {
+  content: '-';
+  position: absolute;
+  left: 0;
+  color: var(--accent-deep);
+}
+
+.project .cv-video,
+.project .cv-gallery {
+  margin-top: 36px;
+}
+
+.project__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 56px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.project__nav a:last-child {
+  text-align: right;
+}

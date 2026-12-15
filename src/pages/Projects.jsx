@@ -1,139 +1,110 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { Gallery, VideoPlayer } from '../components/Media.jsx'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import PageHead from '../components/PageHead.jsx'
 import Sprite from '../components/Sprite.jsx'
-import { projects, universityProjects } from '../data.js'
+import { allProjects, art, cover, credits, year } from '../projects.js'
 import './Projects.css'
 
-const year = (period) => period.match(/\d{4}/g)?.at(-1) ?? ''
+const FILTERS = ['all', 'work', 'university']
+const NARROW = '(max-width: 760px)'
 
-// Work and university projects in one list, newest first.
-const all = [
-  ...projects.map((p) => ({
-    ...p,
-    kind: 'work',
-    where: p.org,
-    lead: p.summary,
-    paragraphs: [p.detail].filter(Boolean),
-  })),
-  ...universityProjects.map((p) => ({
-    ...p,
-    kind: 'uni',
-    where: p.course,
-    lead: p.detail?.[0],
-    paragraphs: (p.detail ?? []).slice(1),
-  })),
-].sort((a, b) => year(b.period) - year(a.period))
+// What was selected last, so coming back from a project lands on it again.
+const memory = { id: null, filter: 'all' }
 
-// The picture for a card: the first screenshot, or the video's thumbnail.
-function cover(p) {
-  const image = p.galleries?.[0]?.images?.[0]
-  if (image) return { src: image.src, alt: image.alt }
-  if (p.video) return { src: `https://i.ytimg.com/vi/${p.video.id}/hqdefault.jpg`, alt: `${p.title} walkthrough video` }
-  return null
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches)
+  useEffect(() => {
+    const query = window.matchMedia(NARROW)
+    const update = () => setNarrow(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return narrow
 }
 
-// No screenshots (often client code that can't be shown): a cover made from the
-// project itself, in the same frame, so it weighs the same as the others.
-function MadeCover({ project }) {
-  return (
-    <span className="made">
-      <span className="made__top">
-        <span className="tag">{project.kind === 'uni' ? 'university' : /research/i.test(project.where) ? 'research' : 'work'}</span>
-        <Sprite name="cartridge" px={2} />
-      </span>
-      <span className="made__title">{project.title}</span>
-      <span className="made__where">{project.where}</span>
-      {project.stack?.length > 0 && (
-        <span className="made__stack">
-          {project.stack.slice(0, 4).map((tech) => (
-            <span key={tech} className="tag tag--dim">
-              {tech}
-            </span>
-          ))}
-        </span>
-      )}
-    </span>
-  )
-}
-
-function Links({ project }) {
-  const links = [
-    project.repo && { href: project.repo, label: 'code' },
-    project.link && { href: project.link, label: project.linkLabel || 'visit' },
-  ].filter(Boolean)
-  if (links.length === 0) return null
-  return (
-    <p className="project__links">
-      {links.map((link, i) => (
-        <span key={link.href}>
-          {i > 0 && ' · '}
-          <a href={link.href} target="_blank" rel="noreferrer">
-            {link.label} ↗
-          </a>
-        </span>
-      ))}
-    </p>
-  )
-}
-
-// Everything about one project: who and when, text, bullet points, stack, links, video and screenshots.
-function Details({ project }) {
+// The screen: picture, what it is, who and when, stack and the way in.
+function Preview({ project }) {
+  const picture = cover(project)
   return (
     <>
-      <p className="project__meta">
-        {[project.where, project.team, project.period.replace(' - ', ' to ')].filter(Boolean).join(' · ')}
+      <div className="screen">
+        {picture ? (
+          <img src={picture} alt="" />
+        ) : (
+          <div className="screen__art">
+            <Sprite name={art(project)} px={10} />
+          </div>
+        )}
+        <span className="screen__tag">{project.label}</span>
+        {project.video && <span className="screen__tag screen__tag--video">▶ video</span>}
+      </div>
+      <h2 className="preview__title">{project.title}</h2>
+      <p className="preview__summary">{project.summary}</p>
+      <p className="preview__credits">{credits(project)}</p>
+      <p className="preview__stack">
+        {project.stack.map((tech) => (
+          <span key={tech} className="tag tag--dim">
+            {tech}
+          </span>
+        ))}
       </p>
-      {project.lead && <p className="project__lead">{project.lead}</p>}
-      {project.points?.length > 0 && (
-        <ul className="project__points">
-          {project.points.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      )}
-      {project.paragraphs.map((para) => (
-        <p key={para}>{para}</p>
-      ))}
-      {project.stack?.length > 0 && <p className="muted">{project.stack.join(' · ')}</p>}
-      <Links project={project} />
-      {project.video && <VideoPlayer id={project.video.id} title={project.video.title} />}
-      {project.galleries?.map((gallery) => (
-        <Gallery key={gallery.heading} gallery={gallery} />
-      ))}
+      <Link className="preview__open" to={`/projects/${project.id}`}>
+        open project →
+      </Link>
     </>
   )
 }
 
-// How many cards fit in one row right now (3, 2 or 1, set by the CSS).
-function useColumns(ref) {
-  const [columns, setColumns] = useState(3)
-  useEffect(() => {
-    const read = () => {
-      if (!ref.current) return
-      setColumns(getComputedStyle(ref.current).gridTemplateColumns.split(' ').length || 1)
-    }
-    read()
-    window.addEventListener('resize', read)
-    return () => window.removeEventListener('resize', read)
-  }, [ref])
-  return columns
-}
-
+// A game select screen: the list on the left, the selected project's preview
+// on the right. Pointing at a row (or moving to it with the arrow keys) selects
+// it, clicking opens its page. On a phone the preview unfolds under the row.
 export default function Projects() {
   const { hash } = useLocation()
-  const grid = useRef(null)
-  const columns = useColumns(grid)
-  const fromHash = hash.slice(1)
-  const [openId, setOpenId] = useState(all.some((p) => p.id === fromHash) ? fromHash : null)
+  const narrow = useNarrow()
+  const list = useRef(null)
+  const hover = useRef(0)
+  const linked = allProjects.find((p) => p.id === hash.slice(1)) // /projects#ninjix
+  const [filter, setFilter] = useState(linked ? 'all' : memory.filter)
+  const [selected, setSelected] = useState(linked?.id ?? memory.id ?? allProjects[0].id)
+  const shown = allProjects.filter((p) => filter === 'all' || p.kind === filter)
 
-  const openIndex = all.findIndex((p) => p.id === openId)
-  // The panel goes after the last card in the open card's row.
-  const panelAfter = openIndex < 0 ? -1 : Math.min(all.length - 1, Math.floor(openIndex / columns) * columns + columns - 1)
-  const open = all[openIndex]
+  useEffect(() => {
+    Object.assign(memory, { id: selected, filter })
+  }, [selected, filter])
 
-  const toggle = (id) => setOpenId((current) => (current === id ? null : id))
+  useEffect(() => () => window.clearTimeout(hover.current), [])
+
+  const select = (id) => {
+    window.clearTimeout(hover.current)
+    setSelected(id)
+  }
+
+  const show = (kind) => {
+    setFilter(kind)
+    const first = allProjects.find((p) => kind === 'all' || p.kind === kind)
+    const current = allProjects.find((p) => p.id === selected)
+    if (!current || (kind !== 'all' && current.kind !== kind)) select(first.id)
+  }
+
+  const onClick = (e, id) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return // new tab
+    if (narrow) {
+      e.preventDefault()
+      select(selected === id ? null : id)
+    } else if (selected !== id) {
+      // touch screens have no pointing: the first tap selects, the second opens
+      e.preventDefault()
+      select(id)
+    }
+  }
+
+  const onKeyDown = (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
+    if (!step) return
+    e.preventDefault()
+    const rows = [...list.current.querySelectorAll('.select__row')]
+    rows[(rows.indexOf(document.activeElement) + step + rows.length) % rows.length].focus()
+  }
 
   return (
     <>
@@ -141,52 +112,61 @@ export default function Projects() {
         things I've built for work, for clients and for university. pick a cartridge to load it.
       </PageHead>
 
-      <div className="shots" ref={grid}>
-        {all.map((p, i) => {
-          const pic = cover(p)
-          const isOpen = p.id === openId
-          return (
-            <Fragment key={p.id}>
-              <button
-                type="button"
-                id={p.id}
-                className={'shot' + (isOpen ? ' is-open' : '')}
-                aria-expanded={isOpen}
-                aria-controls="project-panel"
-                onClick={() => toggle(p.id)}
-              >
-                <span className="shot__frame">
-                  {pic ? <img src={pic.src} alt={pic.alt} loading="lazy" /> : <MadeCover project={p} />}
-                  {p.video && <span className="shot__play">▶ video</span>}
-                </span>
-                <span className="shot__title">
-                  <span className="glitch" data-text={p.title}>
-                    {p.title}
-                  </span>
-                </span>
-                <span className="shot__where" title={`${p.where} · ${year(p.period)}`}>
-                  {p.where} · {year(p.period)}
-                </span>
-              </button>
-
-              {i === panelAfter && open && (
-                <section id="project-panel" className="panel" aria-label={open.title}>
-                  <div className="panel__head">
-                    <h2 className="panel__title">{open.title}</h2>
-                    <button type="button" className="panel__close" onClick={() => setOpenId(null)}>
-                      close ✕
-                    </button>
-                  </div>
-                  <div className="panel__body">
-                    <Details project={open} />
-                  </div>
-                </section>
-              )}
-            </Fragment>
-          )
-        })}
+      <div className="select__filters" role="group" aria-label="Show">
+        {FILTERS.map((kind) => (
+          <button key={kind} type="button" aria-pressed={filter === kind} onClick={() => show(kind)}>
+            {kind}
+          </button>
+        ))}
       </div>
 
+      <div className="select">
+        <ol className="select__list" ref={list} onKeyDown={onKeyDown}>
+          {shown.map((p) => {
+            const on = p.id === selected
+            return (
+              <li key={p.id}>
+                <Link
+                  className={'select__row' + (on ? ' is-on' : '')}
+                  to={`/projects/${p.id}`}
+                  aria-expanded={narrow ? on : undefined}
+                  onClick={(e) => onClick(e, p.id)}
+                  onFocus={(e) => !narrow && e.target.matches(':focus-visible') && select(p.id)}
+                  onMouseEnter={() => {
+                    if (narrow) return
+                    // a short wait, so crossing other rows on the way to the preview doesn't switch it
+                    window.clearTimeout(hover.current)
+                    hover.current = window.setTimeout(() => setSelected(p.id), 70)
+                  }}
+                  onMouseLeave={() => window.clearTimeout(hover.current)}
+                >
+                  <span className="select__cursor" aria-hidden="true">
+                    ▶
+                  </span>
+                  <span className="select__title">{p.title}</span>
+                  <span className="select__year">{year(p.period)}</span>
+                </Link>
+                {narrow && on && (
+                  <div className="preview preview--inline">
+                    <Preview project={p} />
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+
+        {!narrow && (
+          // all of them on top of each other, so the page never changes height
+          <div className="select__stage">
+            {allProjects.map((p) => (
+              <section key={p.id} className={'preview' + (p.id === selected ? ' is-on' : '')} aria-label={p.title}>
+                <Preview project={p} />
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
     </>
   )
 }
