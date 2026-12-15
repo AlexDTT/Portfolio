@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import PageHead from '../components/PageHead.jsx'
 import Sprite from '../components/Sprite.jsx'
@@ -23,13 +23,13 @@ function useNarrow() {
 }
 
 // The screen: picture, what it is, who and when, stack and the way in.
-function Preview({ project }) {
+const Preview = memo(function Preview({ project }) {
   const picture = cover(project)
   return (
     <>
       <div className="screen">
         {picture ? (
-          <img src={picture} alt="" />
+          <img src={picture} alt="" decoding="sync" />
         ) : (
           <div className="screen__art">
             <Sprite name={art(project)} px={10} />
@@ -53,7 +53,7 @@ function Preview({ project }) {
       </Link>
     </>
   )
-}
+})
 
 // A game select screen: the list on the left, the selected project's preview
 // on the right. Pointing at a row (or moving to it with the arrow keys) selects
@@ -77,6 +77,16 @@ export default function Projects() {
   const select = (id) => {
     window.clearTimeout(hover.current)
     setSelected(id)
+  }
+
+  // Pointing selects at once, unless the mouse is heading right: then it may
+  // only be crossing this row on its way to the preview, so wait until it stops.
+  // (On mousemove, because mouseenter always reports a movement of 0.)
+  const point = (e, id) => {
+    if (narrow || id === selected) return
+    window.clearTimeout(hover.current)
+    if (e.movementX > Math.abs(e.movementY) * 0.5) hover.current = window.setTimeout(() => setSelected(id), 90)
+    else setSelected(id)
   }
 
   const show = (kind) => {
@@ -132,12 +142,7 @@ export default function Projects() {
                   aria-expanded={narrow ? on : undefined}
                   onClick={(e) => onClick(e, p.id)}
                   onFocus={(e) => !narrow && e.target.matches(':focus-visible') && select(p.id)}
-                  onMouseEnter={() => {
-                    if (narrow) return
-                    // a short wait, so crossing other rows on the way to the preview doesn't switch it
-                    window.clearTimeout(hover.current)
-                    hover.current = window.setTimeout(() => setSelected(p.id), 70)
-                  }}
+                  onMouseMove={(e) => point(e, p.id)}
                   onMouseLeave={() => window.clearTimeout(hover.current)}
                 >
                   <span className="select__cursor" aria-hidden="true">
