@@ -268,7 +268,7 @@ export default function SpaceFlint() {
     let last = performance.now();
     let clock = 0;
     const tick = (now) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
       last = now;
       const box = el.current;
       if (!box) return;

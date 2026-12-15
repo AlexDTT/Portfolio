@@ -50,7 +50,8 @@ function Flight() {
       let last = performance.now()
 
       const tick = (now) => {
-        t += Math.min(0.1, (now - last) / 1000)
+        // the first frame can be stamped just before `last`: never go back in time
+        t += Math.max(0, Math.min(0.1, (now - last) / 1000))
         last = now
         const x = -W + t * trip.speed
         if (x > window.innerWidth) {
