@@ -78,11 +78,21 @@ function Links({ project }) {
   )
 }
 
-// Everything about one project: text, stack, links, video and screenshots.
+// Everything about one project: who and when, text, bullet points, stack, links, video and screenshots.
 function Details({ project }) {
   return (
     <>
+      <p className="project__meta">
+        {[project.where, project.team, project.period.replace(' - ', ' to ')].filter(Boolean).join(' · ')}
+      </p>
       {project.lead && <p className="project__lead">{project.lead}</p>}
+      {project.points?.length > 0 && (
+        <ul className="project__points">
+          {project.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      )}
       {project.paragraphs.map((para) => (
         <p key={para}>{para}</p>
       ))}

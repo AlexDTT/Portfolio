@@ -190,3 +190,29 @@
   color: var(--ink);
 }
 
+.project__meta {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+/* same dashes as the jobs on the experience page */
+.project__points {
+  padding: 0;
+  list-style: none;
+}
+
+.project__points li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.project__points li + li {
+  margin-top: 4px;
+}
+
+.project__points li::before {
+  content: '-';
+  position: absolute;
+  left: 0;
+  color: var(--accent-deep);
+}

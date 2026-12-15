@@ -112,7 +112,7 @@
       organization: entry.team + " · " + entry.course,
       date: entry.period,
       details: [
-        #bullets(if extended or two-page { entry.points } else { short-points(entry, entry.points) })
+        #bullets(if extended { entry.points } else { short-points(entry, entry.points) })
         #if extended {
           for paragraph in entry.at("detail", default: ()) { par(paragraph) }
         }

@@ -51,8 +51,8 @@
       "title": "The AI Scout",
       "period": "Jul 2026 - Aug 2026",
       "org": "INESC TEC / FEUP research project",
-      "summary": "A prototype for football analysts and scouts, built during my summer internship at INESC TEC.",
-      "detail": "I worked on it with one other developer, supervised by researchers from FEUP and INESC TEC and a partner from industry. I did the backend, a chatbot that answers questions about matches, automatic match reports and the charts that compare players. I also connected the computer vision pipeline that tracks players and the ball, then used those positions to tag match events, either by hand or semi-automatically. The analysts we built it for did not want an AI making their calls, so most of the effort went into fitting the way they already work.",
+      "summary": "A full-stack prototype for football analysts and scouts, built during my summer internship at INESC TEC.",
+      "detail": "I worked on it with one other developer, supervised by researchers from FEUP and INESC TEC and a partner from industry. I did the backend, a chatbot that answers questions about matches, automatic match reports, the charts that compare players and the performance dashboards. I also connected the computer vision pipeline that tracks players and the ball in match footage, then used those positions to tag match events, either by hand or semi-automatically. The analysts we built it for did not want an AI making their calls, so most of the effort went into fitting the way they already work.",
       "stack": [
         "Computer Vision",
         "AI Chatbot",
@@ -69,7 +69,7 @@
       "title": "NovaSupplier",
       "period": "Sep 2025 - Mar 2026",
       "org": "B2B Sourcing Platform",
-      "summary": "A B2B platform where brands find and work with verified European suppliers.",
+      "summary": "A full-stack B2B platform where global brands find and work with verified European suppliers, instead of relying on trade fairs and manual coordination.",
       "detail": "I worked on both the Next.js frontend and the Nest.js API. The platform keeps the whole order cycle in one place: finding suppliers, quotes, orders, invoices, shipping and messages.",
       "stack": [
         "Next.js",
@@ -98,7 +98,7 @@
       "title": "Cheetah",
       "period": "Sep 2023 - May 2024",
       "org": "SaaS Scheduling Platform",
-      "summary": "Scheduling software for business clients, with calendars that stay in sync.",
+      "summary": "SaaS scheduling software for business clients, with smart calendar management that stays in sync in real time.",
       "detail": "Built during my internship at Fullscreen, next to my work on the company's CMS and client projects. I wrote the scheduling logic and the calendar sync on a Symfony backend.",
       "stack": [
         "Symfony",
@@ -127,7 +127,7 @@
       "period": "May 2023 - Jun 2023",
       "org": "Gym Management Platform",
       "summary": "A management system for a kickboxing gym, made in high school.",
-      "detail": "One of my first real projects, built with a few classmates in high school. It handled member sign-ups, class schedules, attendance, weight and performance tracking, plus a small shop for the gym's merchandise.",
+      "detail": "One of my first real projects, built with a few classmates in high school. It handled member sign-ups, class schedules, attendance, weight and performance tracking and analytics, plus a small shop for the gym's merchandise. We built it end to end.",
       "stack": [
         "PHP",
         "MySQL",
@@ -222,14 +222,15 @@
       "period": "Mar 2026 - Jun 2026",
       "repo": null,
       "points": [
-        "Gym management web app built without frameworks, in PHP, SQLite and vanilla JavaScript.",
-        "Members book classes (with waitlists), reserve equipment and check in with a QR code. Trainers and admins run the gym from their own dashboards.",
-        "Secured it with a Bearer-token REST API, audit logs, session controls, backups and security hardening."
+        "Built without frameworks, in strict PHP, SQLite, semantic HTML, layered CSS and vanilla JavaScript with AJAX.",
+        "Class enrollment with waitlists, personal training, equipment reservations, memberships, notifications and analytics, with separate areas for members, trainers and admins.",
+        "QR check-in with physical membership cards, plus a REST API protected by Bearer tokens.",
+        "Migrations, audit logs, backups, session controls and security hardening."
       ],
       "detail": [
-        "A gym management platform written without frameworks: plain PHP, SQLite through PDO, HTML, CSS and vanilla JavaScript.",
-        "Members join classes or waitlists, book equipment and personal training sessions, and show a QR pass at the door. Trainers manage their own schedules. Admins look after the rest, from users and equipment to audit logs, backups and API clients.",
-        "We spent a lot of time on security: prepared statements, output escaping, CSRF tokens, hashed passwords and API tokens, session rotation, role checks, upload validation and rate limits. It also has a public REST API that answers in JSON or XML."
+        "A full gym management platform written without application or CSS frameworks: strict PHP, SQLite through PDO, HTML, CSS and vanilla JavaScript.",
+        "Members manage their membership, join classes or waitlists, book equipment and personal training, review their sessions, get notifications and show a QR pass at the door. Trainers manage their availability, class rosters, profiles and analytics. Admins look after the rest: the catalog, users, equipment, promotions, the landing page, check-ins, audit logs, backups and API clients.",
+        "We spent a lot of time on security: prepared statements, output escaping, CSRF tokens, hashed passwords and API tokens, session rotation, role checks, upload validation and rate limits. It also has a public REST API that answers in JSON or XML. Numbered SQL and PHP migrations keep the database schema and the seed data reproducible."
       ],
       "galleries": [
         {
@@ -293,7 +294,12 @@
       ],
       "cv": {
         "includeInShort": false,
-        "includeInTwoPage": true
+        "includeInTwoPage": true,
+        "shortPoints": [
+          "Gym management web app built without frameworks, in PHP, SQLite and vanilla JavaScript.",
+          "Members book classes (with waitlists), reserve equipment and check in with a QR code. Trainers and admins run the gym from their own dashboards.",
+          "Secured it with a Bearer-token REST API, audit logs, session controls, backups and security hardening."
+        ]
       }
     },
     {
@@ -306,13 +312,13 @@
       "period": "Feb 2026 - Jun 2026",
       "repo": null,
       "points": [
-        "Campus app that matches FEUP students who need help with a subject to nearby students who can give it, and rewards helpers with karma.",
-        "Built real-time offers and chat, indoor campus maps, QR check-in to verify a help session took place, and moderation tools.",
-        "Made with React Native (Expo), TypeScript and Convex."
+        "Matches FEUP students who need help with a subject to nearby students who can give it, coordinates the help session live and rewards helpers with a karma economy.",
+        "SOS requests, indoor campus maps, real-time offers and chat, QR check-in to verify sessions, reviews, badges, streaks, leaderboards, moderation and flows that handle being offline.",
+        "Made with Expo, React Native, TypeScript and Convex, with CI/CD, unit and integration tests, automated Android end-to-end recordings, release management and project documentation."
       ],
       "detail": [
         "A mobile app for FEUP students who get stuck on something. You pick a course unit and send an SOS. Someone nearby who can help answers and you meet on campus. The session is confirmed with a QR code, and afterwards you can chat with each other and leave a review.",
-        "We built it with Expo, React Native, TypeScript and Convex. Helpers earn karma, badges and streaks that show up on leaderboards. Users can block people or set quiet hours, and there is a separate analytics dashboard for admins that was designed with privacy in mind."
+        "We built it with Expo, React Native, TypeScript and Convex. Helpers earn karma, badges and streaks that show up on course and global leaderboards. The app covers several FEUP buildings, with capacity information, and handles being offline. Users can block people or set quiet hours. There is also a separate analytics dashboard for admins that was designed with privacy in mind."
       ],
       "video": {
         "id": "JZyJXNlv0VE",
@@ -341,7 +347,12 @@
       ],
       "cv": {
         "includeInShort": false,
-        "includeInTwoPage": true
+        "includeInTwoPage": true,
+        "shortPoints": [
+          "Campus app that matches FEUP students who need help with a subject to nearby students who can give it, and rewards helpers with karma.",
+          "Built real-time offers and chat, indoor campus maps, QR check-in to verify a help session took place, and moderation tools.",
+          "Made with React Native (Expo), TypeScript and Convex."
+        ]
       }
     },
     {
@@ -355,13 +366,14 @@
       "link": "https://arcade.rgo.pt/#game=ninjix-e742f8bcdc75",
       "linkLabel": "play it in the browser",
       "points": [
-        "Tower-defense game in C for MINIX, on a small engine we wrote that works directly with the timer, keyboard, mouse, graphics and serial-port interrupts.",
-        "Two-player mode over the serial port (UART), using a binary protocol we designed with handshakes and retransmission."
+        "A pixel-art tower-defense game and a small game engine in C for MINIX, driven by timer, keyboard, mouse, graphics and serial-port interrupts.",
+        "A 60 Hz simulation and render loop with levels, waves, tower upgrades, enemy abilities, projectile pools, menus, profiling and our own PNG-to-XPM converter.",
+        "Two-player mode over the serial port (UART), attacker against defender, on a binary protocol we designed with handshakes, retransmission and shared game events."
       ],
       "detail": [
-        "Our final project for Computer Laboratory: a tower-defense game in C for MINIX 3, with no game framework. Underneath it is a small event-driven engine built on the drivers we wrote during the course.",
-        "It runs at 60 Hz and draws through a back buffer. There are eight enemy types, towers you can upgrade and point at different targets, waves, menus and overlays. We also made our own tools for it: a PNG-to-XPM converter, generated documentation and a profiler that outputs flame graphs.",
-        "Multiplayer links two computers through the serial port at 115200 bps. One player spends elixir to send enemies while the other places and upgrades towers. A binary protocol we designed handles finding the other machine, picking roles, game events, pausing and restarts."
+        "Our final project for Computer Laboratory: a complete tower-defense game in C for MINIX 3, with no game framework. Underneath it is a small event-driven engine built on the drivers we wrote during the course.",
+        "It turns hardware interrupts into game events, runs at 60 Hz and draws through a back buffer. There are eight enemy types, projectiles, waves, menus, overlays, reusable sprites and towers you can upgrade and point at different targets. We also made our own tools for it: a PNG-to-XPM converter, documentation generated with Doxygen and Graphviz, plus a profiler that outputs flame graphs for each section of the code.",
+        "Multiplayer links two computers through the serial port (COM1) at 115200 bps. One player spends elixir to send enemies while the other places and upgrades towers. A binary protocol we designed handles finding the other machine, picking roles, game events, pausing and restarts."
       ],
       "video": {
         "id": "v18kjteAinA",
@@ -369,7 +381,11 @@
       },
       "cv": {
         "includeInShort": false,
-        "includeInTwoPage": true
+        "includeInTwoPage": true,
+        "shortPoints": [
+          "Tower-defense game in C for MINIX, on a small engine we wrote that works directly with the timer, keyboard, mouse, graphics and serial-port interrupts.",
+          "Two-player mode over the serial port (UART), using a binary protocol we designed with handshakes and retransmission."
+        ]
       }
     },
     {
@@ -381,12 +397,13 @@
       "period": "May 2026",
       "repo": "https://github.com/AlexDTT/CompilerRegisterAllocationProject",
       "points": [
-        "Register allocator for a compiler: decides which variables live in the CPU's limited registers and which spill to memory, by coloring an interference graph.",
-        "Implemented and compared several strategies (spilling, live-range splitting, DSatur ordering, branch-and-bound), with graph visualizations of the results."
+        "Merges live ranges into webs, builds an interference graph and colors it with a limited number of registers.",
+        "Several strategies to compare: baseline coloring, bounded spilling, live-range splitting, DSatur ordering, fast paths for simple graph classes and a guarded branch-and-bound refinement.",
+        "A free-split recovery mode of our own, output that keeps the original markers, DOT exports of the graphs, deterministic integration tests and visualizations of the results."
       ],
       "detail": [
         "A C++ tool from a compiler back end that decides which variables live in which CPU registers when there are not enough to go around. It merges live ranges into webs, builds an interference graph and colours it.",
-        "We went past the greedy baseline we were given. Our allocator takes shortcuts on simple graph shapes, orders nodes with DSatur and runs a bounded branch-and-bound search on small graphs. When something has to go to memory it can spill it or split its live range. One of our split strategies, free_split, tries candidate splits and only keeps one if it measurably helps."
+        "We went past the greedy baseline we were given. Our allocator takes shortcuts on simple graph shapes, orders nodes with DSatur and runs a bounded branch-and-bound search on small graphs. When something has to go to memory it can spill it or split its live range, keeping the markers intact. One of our split strategies, free_split, tries candidate splits and only keeps one if it measurably helps."
       ],
       "galleries": [
         {
@@ -419,7 +436,11 @@
       ],
       "cv": {
         "includeInShort": false,
-        "includeInTwoPage": true
+        "includeInTwoPage": true,
+        "shortPoints": [
+          "Register allocator for a compiler: decides which variables live in the CPU's limited registers and which spill to memory, by coloring an interference graph.",
+          "Implemented and compared several strategies (spilling, live-range splitting, DSatur ordering, branch-and-bound), with graph visualizations of the results."
+        ]
       }
     },
     {
@@ -431,12 +452,13 @@
       "period": "Mar 2026 - May 2026",
       "repo": "https://github.com/AlexDTT/MaxflowProject",
       "points": [
-        "Assigns reviewers to scientific papers by modeling the problem as a max-flow network that respects each reviewer's expertise and capacity.",
-        "Implemented Ford-Fulkerson and Edmonds-Karp in C++, plus an analysis of which papers are at risk when a reviewer drops out."
+        "Models the assignment as a max-flow network that respects each reviewer's expertise and capacity, as well as how many reviews each paper needs.",
+        "Ford-Fulkerson and Edmonds-Karp in C++, with batch and interactive modes, CSV parsing, exported assignments and an analysis of which papers are at risk when a reviewer drops out.",
+        "Documented how the graph is built, its complexity and the trade-offs between the algorithms, with Doxygen and Graphviz visualizations."
       ],
       "detail": [
-        "A C++ tool that assigns reviewers to scientific papers by turning the problem into maximum flow. Papers and reviewers sit on the two sides of a network. The capacities encode how many reviews each paper needs, how much work each reviewer can take on and who has the right expertise.",
-        "It implements both Ford-Fulkerson and Edmonds-Karp, so the two can be compared on the same data. It runs interactively or in batch mode, exports the assignments to CSV and can show what happens to coverage if a reviewer drops out."
+        "A C++ tool that assigns reviewers to scientific papers by turning the problem into maximum flow. Papers and reviewers sit on the two sides of a network. The capacities encode how many reviews each paper needs, how much work each reviewer can take on and the rules for primary and secondary expertise.",
+        "It implements both Ford-Fulkerson and Edmonds-Karp, so their behavior and complexity can be compared on the same data. It runs as an interactive terminal app or in a deterministic batch mode, exports the assignments to CSV and can show what happens to coverage if a reviewer drops out."
       ],
       "galleries": [
         {
@@ -456,7 +478,11 @@
         }
       ],
       "cv": {
-        "includeInShort": false
+        "includeInShort": false,
+        "shortPoints": [
+          "Assigns reviewers to scientific papers by modeling the problem as a max-flow network that respects each reviewer's expertise and capacity.",
+          "Implemented Ford-Fulkerson and Edmonds-Karp in C++, plus an analysis of which papers are at risk when a reviewer drops out."
+        ]
       }
     },
     {
@@ -468,13 +494,14 @@
       "period": "Sep 2025 - Jan 2026",
       "repo": "https://github.com/FEUP-LDTS-2025/project-t08-g05",
       "points": [
-        "2D tank battle game in Java with a terminal UI (Lanterna), local 1v1 multiplayer and a single-player AI.",
-        "Bouncing projectiles, destructible walls, several maps and a map editor, structured with MVC and the state pattern."
+        "2D tank battles in Java with a terminal UI (Lanterna), local 1v1 multiplayer and a single-player AI.",
+        "Bouncing projectiles with ricochets, destructible and indestructible walls, several maps, a map editor, menus, settings, sound, music and particles.",
+        "MVC with a state and event-driven architecture, design patterns, Gradle automation and tests with JUnit, jqwik and Mockito, checked with JaCoCo, Pitest and Spotless."
       ],
       "detail": [
         "A local tank battle game in Java with Lanterna, inspired by TankTrouble and made for LDTS 2025/26.",
-        "You can play 1v1 against a friend or against an AI with three difficulty levels. Shots bounce off the walls, some walls break, and a built-in editor lets you make your own maps.",
-        "We organised it around MVC, explicit game states and an event loop, with several classic design patterns. Gradle runs JUnit, jqwik, Mockito, JaCoCo, Pitest and Spotless for tests, mutation testing, coverage and formatting."
+        "You can play 1v1 against a friend or against an AI with three difficulty levels. Shots bounce off the walls, some walls break and others don't. There are several arenas, particle effects, sound, music, pause and victory screens and controls you can customize. A built-in editor lets you make your own maps.",
+        "We organised it around MVC, explicit game states and an event loop, with patterns like factory method, observer, singleton, facade, state and template method. Gradle runs JUnit, jqwik, Mockito, JaCoCo, Pitest and Spotless for tests, mutation testing, coverage and formatting."
       ],
       "galleries": [
         {
@@ -502,7 +529,11 @@
         }
       ],
       "cv": {
-        "includeInShort": false
+        "includeInShort": false,
+        "shortPoints": [
+          "2D tank battle game in Java with a terminal UI (Lanterna), local 1v1 multiplayer and a single-player AI.",
+          "Bouncing projectiles, destructible walls, several maps and a map editor, structured with MVC and the state pattern."
+        ]
       }
     }
   ],
