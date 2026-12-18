@@ -179,7 +179,7 @@
 
 /* its parts, tucked under it */
 .toc__subs {
-  margin: 7px 0 2px calc(1.6ch + 2ch);
+  margin: 7px 0 2px 1.6ch;
   font-size: 12px;
 }
 
@@ -187,8 +187,13 @@
   margin-top: 5px;
 }
 
-.toc__subs li.is-here > a {
-  color: var(--ink-soft);
+.toc__subs .toc__cursor {
+  display: none;
+}
+
+.toc__subs li.is-here > a,
+.toc__subs li.is-here > a .toc__stage {
+  color: var(--ink);
 }
 
 .post__top {

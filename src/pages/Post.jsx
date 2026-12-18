@@ -166,9 +166,9 @@ export default function Post() {
             {row(section.id, section.title, here, `${i + 1}`)}
             {here && section.subs.length > 0 && (
               <ol className="toc__subs">
-                {section.subs.map((sub) => (
+                {section.subs.map((sub, j) => (
                   <li key={sub.id} className={sub.id === current ? 'is-here' : undefined}>
-                    {row(sub.id, sub.title, sub.id === current)}
+                    {row(sub.id, sub.title, sub.id === current, `${i + 1}.${j + 1}`)}
                   </li>
                 ))}
               </ol>
