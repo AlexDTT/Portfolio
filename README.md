@@ -188,8 +188,10 @@ tags: homelab, linux, docker
 ---
 ```
 
-`sprite` (pixel art from `src/sprites.js`, a floppy disk if left out) and
-`tags` are optional. They show on the post's card on /blog.
+`sprite` (pixel art from `src/sprites.js`, a floppy disk if left out) shows
+on the post's card on /blog. `tags` are optional topics, kept for later. A post
+with a `## Log` section is marked "ongoing". Its newest log entry shows on its
+card and near the top of the page.
 
 `updated` is optional. Use it for a page that keeps growing, like the Homelab
 one. The page then shows when it was last updated. The list on /blog puts it

@@ -103,7 +103,7 @@ export default function Post() {
         <header className="post__head">
           <p className="page-head__label">
             {post.updated !== post.date ? `last updated ${when(post.updated)}` : when(post.date)}
-            {post.draft && ' · draft, only on localhost'}
+            {post.ongoing && ' · ongoing'}
           </p>
           <h1>{post.title}</h1>
           {post.summary && <p className="post__summary">{post.summary}</p>}

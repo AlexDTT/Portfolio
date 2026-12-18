@@ -36,6 +36,8 @@ function parse(path, raw) {
     sprite: settings.sprite ?? 'floppy',
     tags: (settings.tags ?? '').split(',').map((tag) => tag.trim()).filter(Boolean),
     draft: path.includes('/drafts/'),
+    // a page with a dated "## Log" keeps growing
+    ongoing: /^## Log\s*$/m.test(match ? raw.slice(match[0].length) : raw),
     body: match ? raw.slice(match[0].length) : raw,
   }
 }
