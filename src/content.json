@@ -332,8 +332,8 @@
         "Made with Expo, React Native, TypeScript and Convex, with CI/CD, unit and integration tests, automated Android end-to-end recordings, release management and project documentation."
       ],
       "detail": [
-        "A mobile app for FEUP students who get stuck on something. You pick a course unit and send an SOS. Someone nearby who can help answers and you meet on campus. The session is confirmed with a QR code, and afterwards you can chat with each other and leave a review.",
-        "We built it with Expo, React Native, TypeScript and Convex. Helpers earn karma, badges and streaks that show up on course and global leaderboards. The app covers several FEUP buildings, with capacity information, and handles being offline. Users can block people or set quiet hours. There is also a separate analytics dashboard for admins that was designed with privacy in mind."
+        "A mobile app for FEUP students who get stuck on something. You pick a course unit and send an SOS. Someone nearby who can help answers and you meet on campus. The session is confirmed with a QR code. Afterwards you can chat with each other and leave a review.",
+        "We built it with Expo, React Native, TypeScript and Convex. Helpers earn karma, badges and streaks that show up on course and global leaderboards. The app covers several FEUP buildings with capacity information. It also handles being offline. Users can block people or set quiet hours. There is also a separate analytics dashboard for admins that was designed with privacy in mind."
       ],
       "video": {
         "id": "JZyJXNlv0VE",
@@ -351,7 +351,7 @@
             },
             {
               "src": "/media/cv/clutch/session-chat.webp",
-              "alt": "Clutch live help session with elapsed time, QR verification, and chat"
+              "alt": "Clutch live help session with elapsed time, QR verification and chat"
             },
             {
               "src": "/media/cv/clutch/leaderboard.webp",
@@ -364,8 +364,8 @@
         "includeInShort": false,
         "includeInTwoPage": true,
         "shortPoints": [
-          "Campus app that matches FEUP students who need help with a subject to nearby students who can give it, and rewards helpers with karma.",
-          "Built real-time offers and chat, indoor campus maps, QR check-in to verify a help session took place, and moderation tools.",
+          "Campus app that matches FEUP students who need help with a subject to nearby students who can give it. Helpers are rewarded with karma.",
+          "Built real-time offers and chat, indoor campus maps, QR check-in to verify a help session took place and moderation tools.",
           "Made with React Native (Expo), TypeScript and Convex."
         ]
       }
@@ -609,13 +609,13 @@
       "repo": "https://github.com/AlexDTT/nataslevelsctfs",
       "url": "https://alexdtt.github.io/Portfolio/writeups/natas",
       "points": [
-        "Completed levels 0-17, covering SQL injection (including boolean and time-based blind), command injection, local file inclusion, file upload bypasses, and cookie tampering",
+        "Completed levels 0-17, covering SQL injection (including boolean and time-based blind), command injection, local file inclusion, file upload bypasses and cookie tampering",
         "Scripted blind extraction in Python and documented the work in public writeups"
       ],
       "cv": {
         "includeInShort": true,
         "shortPoints": [
-          "Levels 0-17: blind SQL injection scripted in Python, command injection, file inclusion, and upload bypasses."
+          "Levels 0-17: blind SQL injection scripted in Python, command injection, file inclusion and upload bypasses."
         ]
       },
       "levels": [

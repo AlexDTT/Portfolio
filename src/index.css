@@ -118,7 +118,6 @@ pre {
   overflow-x: auto;
   padding: 14px 16px;
   background: var(--panel);
-  border-left: 2px solid var(--accent-deep);
   line-height: 1.55;
 }
 
@@ -135,8 +134,8 @@ hr {
 
 blockquote {
   margin: 1.2em 0;
-  padding-left: 16px;
-  border-left: 2px solid var(--rule);
+  padding: 10px 16px;
+  background: var(--panel);
   color: var(--ink-soft);
 }
 

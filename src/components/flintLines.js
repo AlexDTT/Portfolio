@@ -1,4 +1,4 @@
-// What Flint says, and how he picks what to say next.
+// What Flint says and how he picks what to say next.
 // He talks simply: no articles, tripled words for emphasis and "question"
 // at the end of a question. All original lines, many of them jokes.
 
@@ -71,7 +71,7 @@ export const MOMENTS = [
   { when: (c) => c.path === "/", line: "Download CV, question? Good plan." },
   {
     when: (c) => c.hour >= 23 || c.hour < 6,
-    line: "Sleep, human. I watch you sleep. Wait—humans find that weird. I watch stars.",
+    line: "Sleep, human. I watch you sleep. Wait. Humans find that weird. I watch stars.",
   },
 ];
 

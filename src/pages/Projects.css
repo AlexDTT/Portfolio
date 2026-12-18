@@ -1,4 +1,4 @@
-/* The select screen: filters, the list, and the selected project's preview */
+/* The select screen: filters, the list and the selected project's preview */
 .select__filters {
   display: flex;
   gap: 8px;

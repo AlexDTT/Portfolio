@@ -242,15 +242,15 @@ const FRAMES_IN = [8, 8, 8, 8, 7];
 const stageAt = (p) => STAGES.findIndex((s) => p < s.until);
 // distance from the centre, in black hole radii: far out at the start, at the
 // horizon at the end, slow at first and quick at the end
-// keeps well out for most of the trip, and only reaches the horizon at the end
+// keeps well out for most of the trip: it only reaches the horizon at the end
 const distanceAt = (p) => 1.15 + 3.35 * (1 - p) ** 0.7;
 // how flat the orbit looks (we see the disk almost edge-on)
 const TILT = 0.45;
 
 // Flint drifting round Gargantua and slowly falling in. Hidden when Gargantua
 // is (on phones, or when the text needs the room). Click him and he answers
-// in his musical language with an enciphered message you can decrypt, and gets pulled
-// a little way back out.
+// in his musical language with an enciphered message you can decrypt. Each click
+// also pulls him a little way back out.
 export default function SpaceFlint() {
   const el = useRef(null);
   const sprite = useRef(null);
