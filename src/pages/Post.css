@@ -115,7 +115,7 @@
   border-top: 1px solid var(--rule);
 }
 
-/* ---- contents: on the left, numbered like levels (the blog is world 4) ---- */
+/* ---- contents: on the left, numbered stages ---- */
 .toc,
 .toc__subs {
   margin: 0;
@@ -179,7 +179,7 @@
 
 /* its parts, tucked under it */
 .toc__subs {
-  margin: 7px 0 2px calc(1.6ch + 4ch);
+  margin: 7px 0 2px calc(1.6ch + 2ch);
   font-size: 12px;
 }
 
