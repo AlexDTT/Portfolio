@@ -1,5 +1,4 @@
-/* A blog post, set for reading: a proportional font for the text, monospace
-   for headings, labels and code, a column about 70 characters wide and a
+/* A blog post, set for reading: a column about 70 characters wide with a
    contents list beside it on wide screens. */
 .post-page {
   display: grid;
@@ -30,7 +29,6 @@
 
 .post__summary {
   margin: 14px 0 0;
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.6;
   color: var(--ink-soft);
@@ -40,7 +38,6 @@
 .post__latest {
   margin: 0 0 32px;
   padding: 12px 16px;
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.6;
   color: var(--ink-soft);
@@ -62,7 +59,6 @@
 
 /* ---- the text ---- */
 .post__body {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 17px;
   line-height: 1.75;
   color: #d8d4e6;
