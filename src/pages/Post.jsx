@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import CodeBlock from '../components/CodeBlock.jsx'
 import { profile } from '../data.js'
-import { latestLogEntry, posts } from '../posts.js'
+import { posts } from '../posts.js'
 import './Post.css'
 
 const when = (date) =>
@@ -19,14 +19,49 @@ const slug = (text) =>
     .replace(/^-|-$/g, '')
 const textOf = (node) => (node.type === 'text' ? node.value : (node.children ?? []).map(textOf).join(''))
 
-// The "## " headings, for the contents list (skipping code blocks).
+// The "## " headings for the contents list, each with its "### " sub-headings
+// (skipping code blocks).
 function sections(body) {
   let fenced = false
-  return body.split('\n').flatMap((line) => {
+  const list = []
+  for (const line of body.split('\n')) {
     if (line.trimStart().startsWith('```')) fenced = !fenced
-    const heading = !fenced && line.match(/^## (.+)$/)
-    return heading ? [{ id: slug(heading[1]), title: heading[1].replace(/[`*]/g, '') }] : []
-  })
+    const heading = !fenced && line.match(/^(##|###) (.+)$/)
+    if (!heading) continue
+    const entry = { id: slug(heading[2]), title: heading[2].replace(/[`*]/g, ''), subs: [] }
+    if (heading[1] === '##') list.push(entry)
+    else list.at(-1)?.subs.push(entry)
+  }
+  return list
+}
+
+// The heading the reader is in: the last one that has scrolled past the top.
+function useCurrentHeading(ids) {
+  const [current, setCurrent] = useState(null)
+  const key = ids.join(' ')
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      let found = null
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= 120) found = id
+      }
+      setCurrent(found)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return current
 }
 
 const heading = (Tag) =>
@@ -80,18 +115,40 @@ export default function Post() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const contents = post ? sections(post.body) : []
+  const current = useCurrentHeading(contents.flatMap((s) => [s.id, ...s.subs.map((sub) => sub.id)]))
+  const currentSection = contents.find((s) => s.id === current || s.subs.some((sub) => sub.id === current))
+
   if (!post) return <Navigate to="/blog" replace />
 
-  const contents = sections(post.body)
-  const latest = latestLogEntry(post.body)
   const list = (
     <ol>
-      {contents.map((section) => (
-        <li key={section.id}>
-          <Link to={`#${section.id}`}>{section.title}</Link>
-        </li>
-      ))}
+      {contents.map((section, i) => {
+        const here = section.id === currentSection?.id
+        return (
+          <li key={section.id} className={here ? 'is-here' : undefined}>
+            <Link to={`#${section.id}`} aria-current={here ? 'location' : undefined}>
+              <span className="post__contents-num">{String(i + 1).padStart(2, '0')}</span>
+              {section.title}
+            </Link>
+            {here && section.subs.length > 0 && (
+              <ol className="post__contents-subs">
+                {section.subs.map((sub) => (
+                  <li key={sub.id} className={sub.id === current ? 'is-here' : undefined}>
+                    <Link to={`#${sub.id}`}>{sub.title}</Link>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        )
+      })}
     </ol>
+  )
+  const backToTop = (
+    <button type="button" className="post__top" onClick={() => window.scrollTo(0, 0)}>
+      ↑ back to top
+    </button>
   )
 
   return (
@@ -109,13 +166,6 @@ export default function Post() {
           {post.summary && <p className="post__summary">{post.summary}</p>}
         </header>
 
-        {latest && (
-          <div className="post__latest">
-            <span className="post__latest-label">latest</span>
-            <ReactMarkdown components={{ p: 'span' }}>{latest}</ReactMarkdown>{' '}
-            <Link to="#log">full log ↓</Link>
-          </div>
-        )}
 
         {contents.length > 2 && (
           <details className="post__contents post__contents--inline">
@@ -138,6 +188,7 @@ export default function Post() {
         <nav className="post__contents post__contents--side" aria-label="On this page">
           <p className="page-head__label">on this page</p>
           {list}
+          {current && backToTop}
         </nav>
       )}
     </div>
