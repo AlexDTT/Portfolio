@@ -27,19 +27,19 @@ The space scene carries a few security nods. The padlock from the logo hides
 in the stars as a constellation (top left), locked shut. Gargantua doubles as a blackhole route, the real defence that silently
 drops unwanted traffic: hovering it shows `0.0.0.0/0 → null0`. Its gravity
 also lenses the stars behind it into short arcs. The mouse
-acts as an infrared source, so nearby Astrophage swarm to it, and clicking
+acts as an infrared source, so nearby Astrophage swarm to it. Clicking
 empty space releases a burst of light. Clicks on links, buttons and images are
 left alone. The scene is faded out behind the text; on phones only the stars
 are drawn.
 
 Flint, a rock-shelled alien, lives in the space scene: he drifts round
-Gargantua on a tilted orbit, passing behind it on the far side, and slowly falls
+Gargantua on a tilted orbit, passing behind it on the far side. He slowly falls
 in (`src/assets/flint-space.webp`: floating, tugged, flailing, spinning and
 finally spaghettified at the horizon), then drifts in again from far out. He
 only shows when Gargantua does. Click him and he answers in his musical language (an ocarina-like voice with
-low hums and clucks), and what he said appears enciphered (a Caesar shift)
+low hums and clucks). What he said appears enciphered (a Caesar shift)
 until you click it to decrypt: one of about seventy-five original lines, mostly security and space
-jokes, and often about how close he is to the black hole. Each click also pulls
+jokes, often about how close he is to the black hole. Each click also pulls
 him a little way back out.
 Gargantua stays in the left margin, sliding further left or hiding when the
 content column needs the room.
@@ -91,18 +91,18 @@ add a rewrite rule so `/experience`, `/projects`, `/writeups` and `/blog` don't 
 
 ```
 src/
-  content.json              Shared website/PDF content, skills, and CV selections.
+  content.json              Shared website/PDF content, skills and CV selections.
   data.js                   Website exports, asset paths, level labels, OWASP Top 10 names.
   projects.js               Every project in one shape, for the select screen and the project pages.
   sprites.js                Pixel-art sprites (padlock, bug, key, floppy, cartridge, ...).
   index.css                 Colours, fonts, the list style, tags, glitch effect.
   main.jsx                  Entry point, plus a note in the console.
-  App.jsx                   Routes: /, /experience, /projects, /projects/<id>, /writeups, /writeups/<id>, /blog.
+  App.jsx                   Routes: /, /experience, /projects, /projects/<id>, /writeups, /writeups/<id>, /blog, /blog/<slug>.
   components/
     Layout.jsx              Header (padlock + nav), footer.
     Sprite.jsx              Draws a sprite from sprites.js as crisp SVG squares.
     Flint.jsx               Flint drifting round Gargantua and falling in; talks on click.
-    flintLines.js           Flint's lines, and how he picks the next one (no repeats, fits the moment).
+    flintLines.js           Flint's lines and how he picks the next one (no repeats, fits the moment).
     Santa.jsx               Santa flying through the background, December 2026 only.
     gargantua.js            Gargantua's on-screen position, shared by Background and Flint.
     Background.jsx          Pixel canvas: Gargantua, Tau Ceti, the Petrova line, Adrian.
@@ -117,7 +117,10 @@ src/
     Project.jsx             One project's page, /projects/<id>.
     Writeups.jsx            Each series as a list of levels with OWASP tags.
     WriteupSeries.jsx       One series: a level index, then every level in full.
-    Blog.jsx                Posts (none yet).
+    Blog.jsx                The list of posts.
+    Post.jsx                One post, /blog/<slug>.
+    CodeBlock.jsx           Code in posts: an editor-style window with simple shell highlighting.
+  posts.js                  Reads the posts in src/blog/.
 public/
   .well-known/security.txt  Security contact.
 ```
@@ -143,16 +146,16 @@ No component edits needed for text changes.
 
 ## Writeups
 
-`/writeups` lists each CTF, and `/writeups/<series id>` shows all of its levels
+`/writeups` lists each CTF. `/writeups/<series id>` shows all of its levels
 in full on one page, with a link to the CTF's GitHub repo. The text lives in
 `src/writeups/<series id>/levels/`. These are copies: editing one does not
 change the GitHub repo, or the other way round.
 
-**Never put passwords in a writeup**: no real values, no placeholders, and no
+**Never put passwords in a writeup**: no real values, no placeholders and no
 "Password:" lines. Check screenshots too, as a password in an image can't be
 found by searching the text.
 
-To add a level, add its file to `levels` in `content.json`, and give it an
+To add a level, add its file to `levels` in `content.json`. Give it an
 entry in `levelTags` with a short `vuln` name and its OWASP Top 10:2025 code
 (`owasp`, e.g. `"A05"`); the names live in `OWASP` in `src/data.js`. To add a CTF, add an
 entry to `writeups` and put its Markdown in `src/writeups/<series id>/`. Each
@@ -165,9 +168,34 @@ reference it from the Markdown with a relative path:
 ![Burp intercepting the request](images/natas04-burp.png)
 ```
 
-PNG, JPG, WebP, GIF, and AVIF are picked up automatically. The alt text doubles
-as the caption, and clicking an image enlarges it. To make the image show on
+PNG, JPG, WebP, GIF and AVIF are picked up automatically. The alt text doubles
+as the caption. Clicking an image enlarges it. To make the image show on
 GitHub too, commit it to `levels/images/` in the repo with the same name.
+
+## Blog
+
+Each post is a Markdown file in `src/blog/`. Its file name is its address:
+`src/blog/homelab.md` is `/blog/homelab`. It starts with a few settings:
+
+```markdown
+---
+title: Homelab
+date: 2026-12-18
+updated: 2026-12-20
+summary: One line for the list on /blog.
+---
+```
+
+`updated` is optional. Use it for a page that keeps growing, like the Homelab
+one. The page then shows when it was last updated. The list on /blog puts it
+first.
+
+Drafts go in `src/blog/drafts/`. They show on localhost, marked as drafts, but
+the live build leaves them out completely, so their text never reaches the
+published files. To publish one, move it up into `src/blog/`.
+
+Keep anything that maps out a network out of posts: no IP addresses,
+hostnames, open ports, passwords or keys. Check screenshots for them too.
 
 ## CV downloads
 
@@ -176,7 +204,7 @@ The home page links all three: `full`, `1 page` and `extended`. All three PDFs a
 template. The main CV is two pages: the concise selection plus every university
 project with full bullet points. The one-page CV keeps only the concise
 selection; the extended version includes all entries, full descriptions,
-skills, repository links, and walkthrough links.
+skills, repository links and walkthrough links.
 Screenshot galleries remain on the website.
 
 `npm run build` regenerates all three PDFs before building the site, so the existing
@@ -197,13 +225,13 @@ PDFs use PDF 1.4 for viewer compatibility.
 Generated PDFs and the compiler cache are ignored by Git.
 
 On Linux/macOS (x64/arm64), the first PDF build downloads the official Typst
-0.15.1 binary, verifies its SHA-256 checksum, and caches it in `.cache/typst/`.
+0.15.1 binary, verifies its SHA-256 checksum and caches it in `.cache/typst/`.
 The template package is cached there too; the first build requires internet
 access and `tar` with xz support. Subsequent builds work offline. An installed
 `typst` on PATH is used instead when available; on other platforms install the
 Typst CLI yourself. Set `TYPST_BIN` to use a specific executable.
 
-Each experience, project, university project, writeup series, and education entry can include:
+Each experience, project, university project, writeup series and education entry can include:
 
 ```json
 "cv": {
@@ -214,7 +242,7 @@ Each experience, project, university project, writeup series, and education entr
 
 New entries appear in the extended PDF automatically. Set `includeInShort`
 to `true` to include them in the concise PDF too. `shortPoints` is optional:
-experience and university projects fall back to `points`, and projects fall
+experience and university projects fall back to `points`. Projects fall
 back to `summary`. Project stacks are included automatically. Education uses
 its shared degree and GPA fields. Entries retain their content-array order.
 Skills appear in both PDFs. Check the PDF layout after adding content, since

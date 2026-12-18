@@ -1,0 +1,81 @@
+/* A code block as a small editor or terminal window */
+.codeblock {
+  margin: 1.4em 0;
+  overflow: hidden;
+  background: #0b0a12;
+  border: 1px solid var(--rule);
+}
+
+.codeblock__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--ink-faint);
+  background: var(--panel);
+  border-bottom: 1px solid var(--rule);
+}
+
+.codeblock__bar button {
+  color: var(--ink-faint);
+}
+
+.codeblock__bar button:hover {
+  color: var(--accent);
+}
+
+.codeblock pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: none;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.codeblock code {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.codeblock__line {
+  white-space: pre;
+}
+
+/* colours, all from the site's palette */
+.tok-prompt {
+  color: var(--ink-faint);
+  user-select: none;
+}
+
+.tok-command {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.tok-keyword {
+  color: var(--split);
+}
+
+.tok-flag {
+  color: var(--split-2);
+}
+
+.tok-variable {
+  color: #f0b86e;
+}
+
+.tok-string {
+  color: #a6d189;
+}
+
+.tok-comment {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+.tok-operator {
+  color: var(--ink-soft);
+}

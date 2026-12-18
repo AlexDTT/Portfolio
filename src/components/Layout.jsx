@@ -29,7 +29,8 @@ export default function Layout() {
   return (
     // The home page is a narrow column; the list pages get more room.
     <>
-      <Background />
+      {/* calmer behind blog posts, so they're easier to read */}
+      <Background calm={pathname.startsWith('/blog/')} />
       <div className={pathname === '/' ? 'wrap' : 'wrap wrap--wide'}>
         <header className="site-header">
           <Link className="site-logo" to="/" aria-label={`${profile.name}, home`}>

@@ -185,7 +185,7 @@ function drawGargantuaSmooth(ctx, cx, cy, r, t, unit = 1) {
     annulus(r * 1.14, r * 1.55, 'bottom')
   }
 
-  // the shadow, and the photon ring hugging it
+  // the shadow and the photon ring hugging it
   ctx.filter = 'none'
   ctx.fillStyle = '#030206'
   ctx.beginPath()
@@ -211,7 +211,7 @@ function drawGargantuaSmooth(ctx, cx, cy, r, t, unit = 1) {
   ctx.filter = 'none'
 
   // The flow. As in the film, the disk is one rotating ring and gravity bends
-  // its light: material crosses the front, and on the far side its light is
+  // its light: material crosses the front. On the far side its light is
   // bent up over the top of the shadow (blending into the far disk out at the
   // sides), with a fainter copy under the bottom. Each clump follows its own
   // orbit, inner ones faster (Kepler), leaving a short trail.
@@ -504,7 +504,7 @@ function draw(ctx, w, h, world, t, dt) {
     const { lock } = world
     drawLock(ctx, lock, t)
 
-    // ---- labels: Gargantua as a blackhole route, and short notices ----
+    // ---- labels: Gargantua as a blackhole route and short notices ----
     const overGarg = pointerActive && Math.hypot(pointer.x - garg.x, pointer.y - garg.y) < garg.r * 2.2
     if (overGarg) {
       world.hint = { text: '0.0.0.0/0 → null0 · blackhole route', x: garg.x, y: garg.y - garg.r * 1.8 }
@@ -555,7 +555,7 @@ function draw(ctx, w, h, world, t, dt) {
   }
 }
 
-export default function Background() {
+export default function Background({ calm = false }) {
   const canvas = useRef(null)
   const hole = useRef(null)
   const [hint, setHint] = useState(null)
@@ -592,7 +592,7 @@ export default function Background() {
       }
       const r = world.garg.r
       // keep clear of the content column: slide left into the margin (even
-      // partly off-screen), and hide if there is no room at all
+      // partly off-screen). Hide it if there is no room at all
       const content = document.querySelector('.wrap')
       if (content) {
         const contentLeft = (content.getBoundingClientRect().left + 16) / SCALE
@@ -683,14 +683,14 @@ export default function Background() {
 
   return (
     <>
-      <canvas ref={canvas} className="bg" aria-hidden="true" />
-      <Santa />
+      <canvas ref={canvas} className={calm ? 'bg bg--calm' : 'bg'} aria-hidden="true" />
+      {!calm && <Santa />}
       {/* between the two canvases: behind Gargantua on the far side of his orbit */}
-      <SpaceFlint />
+      {!calm && <SpaceFlint />}
       {/* positioned here as well as in the CSS, so it can never push the page down */}
       <canvas
         ref={hole}
-        className="bg__hole"
+        className={calm ? 'bg__hole bg--calm' : 'bg__hole'}
         style={{ position: 'fixed', zIndex: 0, pointerEvents: 'none', display: 'none' }}
         aria-hidden="true"
       />

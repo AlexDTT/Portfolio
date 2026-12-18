@@ -5,3 +5,6 @@ dist
 .cache/
 public/cv/*.pdf
 src/generated/cv/
+
+# unfinished blog posts stay on this computer
+src/blog/drafts/

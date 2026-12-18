@@ -44,3 +44,8 @@
   pointer-events: none;
   image-rendering: pixelated;
 }
+
+/* behind blog posts: the same scene, fainter, so the text comes first */
+.bg--calm {
+  opacity: 0.4;
+}

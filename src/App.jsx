@@ -10,6 +10,7 @@ import Blog from './pages/Blog.jsx'
 
 // Split out so the Markdown renderer only loads when a series is opened.
 const WriteupSeries = lazy(() => import('./pages/WriteupSeries.jsx'))
+const Post = lazy(() => import('./pages/Post.jsx'))
 
 export default function App() {
   return (
@@ -30,6 +31,14 @@ export default function App() {
             }
           />
           <Route path="/blog" element={<Blog />} />
+          <Route
+            path="/blog/:slug"
+            element={
+              <Suspense fallback={null}>
+                <Post />
+              </Suspense>
+            }
+          />
         </Route>
       </Routes>
     </BrowserRouter>
