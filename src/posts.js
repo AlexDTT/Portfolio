@@ -6,6 +6,8 @@
 //   date: 2026-12-18     <- when it was first published
 //   updated: 2026-12-20  <- optional, for a page that keeps growing
 //   summary: One line for the list on /blog.
+//   sprite: server        <- optional pixel art for its card (from sprites.js)
+//   tags: linux, docker   <- optional topics, shown on its card
 //
 // Drafts live in src/blog/drafts/. They show on localhost only: the live build
 // leaves them out completely, so their text never reaches the published files.
@@ -31,9 +33,20 @@ function parse(path, raw) {
     date: settings.date ?? '',
     updated: settings.updated ?? settings.date ?? '',
     summary: settings.summary ?? '',
+    sprite: settings.sprite ?? 'floppy',
+    tags: (settings.tags ?? '').split(',').map((tag) => tag.trim()).filter(Boolean),
     draft: path.includes('/drafts/'),
     body: match ? raw.slice(match[0].length) : raw,
   }
+}
+
+// About 200 words a minute, code included.
+export const readingMinutes = (body) => Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 200))
+
+// The first entry of a "## Log" list (for a page that keeps growing), as Markdown.
+export function latestLogEntry(body) {
+  const log = body.split(/^## Log\s*$/m)[1]
+  return log?.match(/^- (.+)$/m)?.[1] ?? null
 }
 
 // Most recently updated first.

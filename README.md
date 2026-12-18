@@ -117,7 +117,7 @@ src/
     Project.jsx             One project's page, /projects/<id>.
     Writeups.jsx            Each series as a list of levels with OWASP tags.
     WriteupSeries.jsx       One series: a level index, then every level in full.
-    Blog.jsx                The list of posts.
+    Blog.jsx                The posts, as save slots.
     Post.jsx                One post, /blog/<slug>.
     CodeBlock.jsx           Code in posts: an editor-style window with simple shell highlighting.
   posts.js                  Reads the posts in src/blog/.
@@ -183,8 +183,13 @@ title: Homelab
 date: 2026-12-18
 updated: 2026-12-20
 summary: One line for the list on /blog.
+sprite: server
+tags: homelab, linux, docker
 ---
 ```
+
+`sprite` (pixel art from `src/sprites.js`, a floppy disk if left out) and
+`tags` are optional. They show on the post's card on /blog.
 
 `updated` is optional. Use it for a page that keeps growing, like the Homelab
 one. The page then shows when it was last updated. The list on /blog puts it

@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import CodeBlock from '../components/CodeBlock.jsx'
 import { profile } from '../data.js'
-import { posts } from '../posts.js'
+import { latestLogEntry, posts } from '../posts.js'
 import './Post.css'
 
 const when = (date) =>
@@ -27,12 +27,6 @@ function sections(body) {
     const heading = !fenced && line.match(/^## (.+)$/)
     return heading ? [{ id: slug(heading[1]), title: heading[1].replace(/[`*]/g, '') }] : []
   })
-}
-
-// The first entry of a "## Log" list, shown near the top for returning readers.
-function latestLogEntry(body) {
-  const log = body.split(/^## Log\s*$/m)[1]
-  return log?.match(/^- (.+)$/m)?.[1] ?? null
 }
 
 const heading = (Tag) =>

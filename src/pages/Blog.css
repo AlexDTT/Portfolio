@@ -1,0 +1,149 @@
+/* Posts as save slots */
+.saves__count {
+  margin: 0 0 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+.saves {
+  display: grid;
+  gap: 20px;
+  max-width: 720px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.save {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  background: rgba(23, 21, 42, 0.75);
+  border: 1px solid var(--rule);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.save:hover,
+.save:focus-visible {
+  color: var(--ink-soft);
+  border-color: var(--accent-deep);
+  box-shadow: 6px 6px 0 0 var(--accent-deep);
+}
+
+.save__art {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  aspect-ratio: 1;
+  background-color: #0b0a12;
+  background-image: radial-gradient(var(--rule) 1px, transparent 1px);
+  background-size: 8px 8px;
+  border: 1px solid var(--rule);
+}
+
+.save__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.save__slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.save__title {
+  margin: 4px 0 6px;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.save:hover .save__title {
+  color: var(--accent);
+}
+
+.save__summary {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.save__meta {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.save__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.save__latest {
+  margin-top: 14px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: #0b0a12;
+}
+
+.save__latest strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.save__latest-label {
+  margin-right: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.save__load {
+  align-self: flex-end;
+  margin-top: 14px;
+  padding: 3px 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent);
+  border: 1px solid var(--accent-deep);
+}
+
+.save:hover .save__load {
+  color: #fff;
+  background: var(--accent-deep);
+}
+
+@media (max-width: 560px) {
+  .save {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .save__art .sprite {
+    width: 40px;
+    height: auto;
+  }
+
+  .save__title {
+    font-size: 20px;
+  }
+}
