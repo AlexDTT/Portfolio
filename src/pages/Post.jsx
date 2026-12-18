@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import CodeBlock from '../components/CodeBlock.jsx'
 import { profile } from '../data.js'
 import { posts } from '../posts.js'
@@ -36,17 +36,25 @@ function sections(body) {
 }
 
 // The heading the reader is in: the last one that has scrolled past the top.
+// At the very bottom, the last heading in view (short last sections can never
+// reach the top). A heading picked from the contents stays current until the
+// reader scrolls on their own.
 function useCurrentHeading(ids) {
   const [current, setCurrent] = useState(null)
+  const picked = useRef(null)
   const key = ids.join(' ')
   useEffect(() => {
     let frame = 0
     const update = () => {
       frame = 0
+      if (picked.current && performance.now() - picked.current.at < 800) return
+      picked.current = null
       let found = null
+      const bottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
       for (const id of ids) {
-        const el = document.getElementById(id)
-        if (el && el.getBoundingClientRect().top <= 120) found = id
+        const top = document.getElementById(id)?.getBoundingClientRect().top
+        if (top === undefined) continue
+        if (top <= 120 || (bottom && top < window.innerHeight)) found = id
       }
       setCurrent(found)
     }
@@ -61,7 +69,11 @@ function useCurrentHeading(ids) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
-  return current
+  const pick = (id) => {
+    picked.current = { id, at: performance.now() }
+    setCurrent(id)
+  }
+  return [current, pick]
 }
 
 const heading = (Tag) =>
@@ -97,6 +109,7 @@ const components = {
 export default function Post() {
   const { slug: postSlug } = useParams()
   const { hash } = useLocation()
+  const navigate = useNavigate()
   const post = posts.find((p) => p.slug === postSlug)
 
   useEffect(() => {
@@ -116,26 +129,46 @@ export default function Post() {
   }, [])
 
   const contents = post ? sections(post.body) : []
-  const current = useCurrentHeading(contents.flatMap((s) => [s.id, ...s.subs.map((sub) => sub.id)]))
+  const [current, pick] = useCurrentHeading(contents.flatMap((s) => [s.id, ...s.subs.map((sub) => sub.id)]))
   const currentSection = contents.find((s) => s.id === current || s.subs.some((sub) => sub.id === current))
 
   if (!post) return <Navigate to="/blog" replace />
 
+  const row = (id, title, here, stage) => (
+    <Link
+      to={`#${id}`}
+      aria-current={here ? 'location' : undefined}
+      onClick={(e) => {
+        // scroll even when the address already ends in this #id
+        e.preventDefault()
+        pick(id)
+        document.getElementById(id)?.scrollIntoView({ block: 'start' })
+        navigate(`#${id}`, { replace: true })
+      }}
+    >
+      {stage && (
+        <span className="toc__stage">
+          <span className="toc__cursor" aria-hidden="true">
+            ▶
+          </span>
+          {`${stage} `}
+        </span>
+      )}
+      <span>{title}</span>
+    </Link>
+  )
   const list = (
-    <ol>
+    <ol className="toc">
       {contents.map((section, i) => {
         const here = section.id === currentSection?.id
         return (
-          <li key={section.id} className={here ? 'is-here' : undefined}>
-            <Link to={`#${section.id}`} aria-current={here ? 'location' : undefined}>
-              <span className="post__contents-num">{String(i + 1).padStart(2, '0')}</span>
-              {section.title}
-            </Link>
+          <li key={section.id} className={here && section.id === current ? 'is-here' : here ? 'is-in' : undefined}>
+            {row(section.id, section.title, here, `4-${i + 1}`)}
             {here && section.subs.length > 0 && (
-              <ol className="post__contents-subs">
+              <ol className="toc__subs">
                 {section.subs.map((sub) => (
                   <li key={sub.id} className={sub.id === current ? 'is-here' : undefined}>
-                    <Link to={`#${sub.id}`}>{sub.title}</Link>
+                    {row(sub.id, sub.title, sub.id === current)}
                   </li>
                 ))}
               </ol>
@@ -153,6 +186,13 @@ export default function Post() {
 
   return (
     <div className="post-page">
+      {contents.length > 2 && (
+        <nav className="post__contents post__contents--side" aria-label="On this page">
+          <p className="page-head__label">stages</p>
+          {list}
+          {current && backToTop}
+        </nav>
+      )}
       <article className="post">
         <p className="post__back">
           <Link to="/blog">← blog</Link>
@@ -169,7 +209,7 @@ export default function Post() {
 
         {contents.length > 2 && (
           <details className="post__contents post__contents--inline">
-            <summary>on this page</summary>
+            <summary>stages on this page</summary>
             {list}
           </details>
         )}
@@ -184,13 +224,6 @@ export default function Post() {
         </p>
       </article>
 
-      {contents.length > 2 && (
-        <nav className="post__contents post__contents--side" aria-label="On this page">
-          <p className="page-head__label">on this page</p>
-          {list}
-          {current && backToTop}
-        </nav>
-      )}
     </div>
   )
 }
