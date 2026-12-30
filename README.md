@@ -188,6 +188,9 @@ tags: homelab, linux, docker
 ---
 ```
 
+`description` is optional: a longer text for search engines (the summary is used
+if it's left out). `scripts/deploy.sh` writes it into the post's page.
+
 `sprite` (pixel art from `src/sprites.js`, a floppy disk if left out) shows
 on the post's card on /blog. `tags` are optional topics, kept for later. A post
 with a `## Log` section is marked "ongoing". Its newest log entry shows on its
@@ -200,6 +203,13 @@ first.
 Drafts go in `src/blog/drafts/`. They show on localhost, marked as drafts, but
 the live build leaves them out completely, so their text never reaches the
 published files. To publish one, move it up into `src/blog/`.
+
+Images and videos go in a folder with the post's name, next to it:
+`src/blog/elsewhere/home.png`. Move the folder too when publishing. In the post,
+write `![alt text](elsewhere/home.png)`. Several on one line show side by side
+and open full screen. A video is written the same way,
+`![what it shows](elsewhere/elsewhere.mp4)`, with a cover image of the same name
+ending in `.webp`. It never plays on its own.
 
 Keep anything that maps out a network out of posts: no IP addresses,
 hostnames, open ports, passwords or keys. Check screenshots for them too.

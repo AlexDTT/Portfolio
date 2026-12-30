@@ -16,11 +16,12 @@ node -p 'const c = require("./src/content.json"); [...c.projects, ...c.universit
     cp dist/index.html "dist/projects/$id/index.html"
   done
 cp dist/index.html dist/projects/index.html
-# the same for each published blog post (src/blog/drafts/ is never published)
+# the same for each published blog post (src/blog/drafts/ is never published),
+# with its own title and description for search engines and link previews
 for post in src/blog/*.md; do
   [ -e "$post" ] || continue
   mkdir -p "dist/blog/$(basename "$post" .md)"
-  cp dist/index.html "dist/blog/$(basename "$post" .md)/index.html"
+  node scripts/post-page.mjs "$post" > "dist/blog/$(basename "$post" .md)/index.html"
 done
 
 WORKTREE="$(mktemp -d)"

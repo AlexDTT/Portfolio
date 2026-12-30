@@ -56,8 +56,19 @@ const trailingSlash = {
   },
 }
 
+// Images and videos of unfinished posts never reach the published files.
+const noDraftMedia = {
+  name: 'no-draft-media',
+  apply: 'build',
+  generateBundle(_, bundle) {
+    for (const [name, file] of Object.entries(bundle)) {
+      if (file.originalFileNames?.some((path) => path.includes('src/blog/drafts/'))) delete bundle[name]
+    }
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), contentSecurityPolicy, trailingSlash],
+  plugins: [react(), contentSecurityPolicy, trailingSlash, noDraftMedia],
   base: '/Portfolio/',
   // Emit every asset as a file: inlined data: URLs (small font subsets) would
   // be blocked by font-src 'self'.

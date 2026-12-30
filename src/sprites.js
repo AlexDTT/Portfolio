@@ -211,6 +211,25 @@ export const SPRITES = {
       '...wwww...',
     ],
   },
+  // An open door with light behind it, for the Elsewhere post.
+  door: {
+    palette: { f: STEEL_DARK, d: BONE, s: STEEL, k: DARK, l: '#a9c8ff', b: ACCENT, n: ACCENT_DARK },
+    rows: [
+      'ffffffffff',
+      'fddlllllnf',
+      'fdddllllnf',
+      'fddddlllbf',
+      'fddddllbbf',
+      'fddddllbbf',
+      'fddkdlbbbf',
+      'fddddlbbbf',
+      'fddddbbbnf',
+      'fddddbbnnf',
+      'fdddsbnnnf',
+      'fddsffffff',
+      '.ds.......',
+    ],
+  },
   server: {
     palette: { g: STEEL_DARK, k: DARK, l: LED, y: ACCENT },
     rows: [

@@ -179,7 +179,7 @@ export function Gallery({ gallery }) {
 
   return (
     <div className="cv-gallery">
-      <h4 className="cv-gallery__heading">{gallery.heading}</h4>
+      {gallery.heading && <h4 className="cv-gallery__heading">{gallery.heading}</h4>}
       <div
         className="cv-gallery__grid"
         style={{

@@ -108,6 +108,24 @@
   font-size: 14px;
 }
 
+/* screenshots side by side, on phones too (tap to enlarge) */
+.post__body .cv-gallery {
+  margin: 1.8em 0;
+}
+
+.post__body .cv-gallery__grid {
+  grid-template-columns: repeat(var(--gallery-cols), minmax(0, 1fr));
+}
+
+.post__video {
+  display: block;
+  width: min(100%, 300px);
+  margin: 1.8em auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 6px;
+  background: var(--panel);
+}
+
 .post__end {
   margin-top: 64px;
   padding-top: 18px;

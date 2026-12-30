@@ -3,8 +3,9 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import CodeBlock from '../components/CodeBlock.jsx'
+import { Gallery } from '../components/Media.jsx'
 import { profile } from '../data.js'
-import { posts } from '../posts.js'
+import { mediaUrl, posts } from '../posts.js'
 import './Post.css'
 
 const when = (date) =>
@@ -81,11 +82,37 @@ const heading = (Tag) =>
     return <Tag id={slug(textOf(node))}>{children}</Tag>
   }
 
+// A video in a post: never plays on its own. Its cover is the image with the
+// same name (elsewhere.mp4 -> elsewhere.webp).
+function PostVideo({ src, label }) {
+  return (
+    <video
+      className="post__video"
+      src={mediaUrl(src)}
+      poster={mediaUrl(src.replace(/\.mp4$/, '.webp'))}
+      aria-label={label}
+      controls
+      playsInline
+      preload="none"
+    />
+  )
+}
+
 const components = {
   // the post's title is the page's h1, so the Markdown's headings start at h2
   h1: heading('h2'),
   h2: heading('h2'),
   h3: heading('h3'),
+  // a line of only images: screenshots side by side that open full screen.
+  // An .mp4 written as an image is a video.
+  p({ node, children }) {
+    const parts = node.children.filter((c) => !(c.type === 'text' && !c.value.trim()))
+    if (!parts.length || !parts.every((c) => c.tagName === 'img')) return <p>{children}</p>
+    const files = parts.map((c) => c.properties)
+    if (files[0].src.endsWith('.mp4')) return <PostVideo src={files[0].src} label={files[0].alt} />
+    const images = files.map(({ src, alt }) => ({ src: mediaUrl(src), alt }))
+    return <Gallery gallery={{ images, columns: images.length, ratio: 'auto' }} />
+  },
   // fenced code blocks: an editor-style window with syntax colours
   pre({ children }) {
     const code = children?.props ?? {}
@@ -116,8 +143,12 @@ export default function Post() {
     if (!post) return undefined
     const before = document.title
     document.title = `${post.title} · ${profile.name}`
+    const meta = document.querySelector('meta[name="description"]')
+    const descriptionBefore = meta?.content
+    if (meta) meta.content = post.description
     return () => {
       document.title = before
+      if (meta) meta.content = descriptionBefore
     }
   }, [post])
 
