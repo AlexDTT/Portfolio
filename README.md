@@ -132,7 +132,7 @@ Shared content lives in `src/content.json`:
 - `about` - the studies line on the home page
 - `offClock` - longer descriptions of interests (not shown on the site at the moment); the home page uses `profile.offTheClock`
 - `currently` - a short "right now" list (not shown on the site at the moment)
-- `projects` - work projects on /projects
+- `projects` - work projects on /projects, plus personal ones (`"kind": "personal"`). Optional: `repo`, `link`, `galleries`, `cover` (the preview's picture, 16:10) and `post` (the address of its blog post). In the CVs, `cv.includeInShort` adds one to the one-page and two-page CV, `cv.includeInTwoPage` to the two-page one only
 - `experience` - work history on /experience and in the PDFs
 - `universityProjects` - FEUP coursework on /projects, with optional `repo` link, plus `galleries` (screenshots, served from `public/media/cv/`) and `video` (YouTube walkthrough id)
 - `education` - school history on /experience

@@ -5,7 +5,7 @@ import Sprite from '../components/Sprite.jsx'
 import { allProjects, art, cover, credits, year } from '../projects.js'
 import './Projects.css'
 
-const FILTERS = ['all', 'work', 'university']
+const FILTERS = ['all', 'work', 'personal', 'university']
 const NARROW = '(max-width: 760px)'
 
 // What was selected last, so coming back from a project lands on it again.
@@ -119,7 +119,7 @@ export default function Projects() {
   return (
     <>
       <PageHead sprite="cartridge" label="world 2" title="Projects">
-        things I've built for work, for clients and for university. pick a cartridge to load it.
+        things I've built for work, for clients, for university and for myself. pick a cartridge to load it.
       </PageHead>
 
       <div className="select__filters" role="group" aria-label="Show">

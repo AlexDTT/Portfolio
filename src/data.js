@@ -8,6 +8,7 @@ function withAssets(entry) {
   return {
     ...entry,
     ...(entry.logo && { logo: asset(entry.logo) }),
+    ...(entry.cover && { cover: asset(entry.cover) }),
     ...(entry.galleries && {
       galleries: entry.galleries.map((gallery) => ({
         ...gallery,

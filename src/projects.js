@@ -1,12 +1,12 @@
 import { projects, universityProjects } from './data.js'
 
-// Every project in one shape: work first, then university, each newest first
-// (the order they have in content.json).
+// Every project in one shape: work first, then personal (`kind` in content.json),
+// then university, in the order they have in content.json.
 export const allProjects = [
   ...projects.map((p) => ({
     ...p,
-    kind: 'work',
-    label: /research/i.test(p.org) ? 'research' : 'work',
+    kind: p.kind ?? 'work',
+    label: p.kind ?? (/research/i.test(p.org) ? 'research' : 'work'),
     where: p.org,
     paragraphs: [p.detail].filter(Boolean),
   })),
@@ -24,8 +24,9 @@ export const year = (period) => period.match(/\d{4}/g)?.at(-1) ?? ''
 // "LCOM · 4-person team · Feb 2026 to Jun 2026"
 export const credits = (p) => [p.where, p.team, p.period.replace(' - ', ' to ')].filter(Boolean).join(' · ')
 
-// The preview's picture: the first screenshot, or the video's thumbnail.
+// The preview's picture: its `cover`, the first screenshot, or the video's thumbnail.
 export function cover(p) {
+  if (p.cover) return p.cover
   const image = p.galleries?.[0]?.images?.[0]
   if (image) return image.src
   return p.video ? `https://i.ytimg.com/vi/${p.video.id}/hqdefault.jpg` : null

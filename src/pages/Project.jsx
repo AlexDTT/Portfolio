@@ -45,13 +45,14 @@ export default function Project() {
           </span>
         ))}
       </p>
-      {links.length > 0 && (
+      {(links.length > 0 || project.post) && (
         <p className="project__links">
           {links.map((link) => (
             <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
               {link.label} ↗
             </a>
           ))}
+          {project.post && <Link to={`/blog/${project.post}`}>the story behind it →</Link>}
         </p>
       )}
 

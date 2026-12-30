@@ -1,7 +1,7 @@
 #import "@preview/clickworthy-resume:1.0.1": *
 
 // One content source and one layout, compiled as short, two-page and extended PDFs.
-// "two-page" is the short CV plus the university projects marked includeInTwoPage.
+// "two-page" is the short CV plus the projects marked includeInTwoPage.
 #let data = json("../src/content.json")
 #let version = sys.inputs.at("version", default: "short")
 #let extended = version == "extended"
@@ -78,7 +78,10 @@
 ]
 
 = Projects
-#for entry in selected(data.projects) {
+#for entry in data.projects.filter(entry => {
+  let cv = entry.at("cv", default: (:))
+  extended or cv.at("includeInShort", default: false) or (two-page and cv.at("includeInTwoPage", default: false))
+}) {
   block(breakable: false, exp(
     title: if extended { linked-title(entry) } else { [#linked-title(entry) (#entry.org)] },
     organization: if extended { entry.org } else { "" },

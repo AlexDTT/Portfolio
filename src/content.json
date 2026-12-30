@@ -146,6 +146,62 @@
           "JavaScript"
         ]
       }
+    },
+    {
+      "id": "elsewhere",
+      "kind": "personal",
+      "title": "Elsewhere",
+      "period": "Dec 2026 - Present",
+      "org": "Personal Android app",
+      "summary": "An Android home screen that waits 10 seconds before opening distracting apps and hides them at night.",
+      "detail": "I kept opening apps out of boredom, so I made a home screen that makes me stop and choose. While I wait for an app, it shows how often I've opened it today and one of my own ideas for something better to do. Looser rules need a confirmation and are refused at night. It has no ads, no account and no internet permission. The idea, the planning, the decisions and the testing on my phone were mine. Claude Opus 5.6 wrote the code and the automated tests. It's an early version that has only been used on one phone so far.",
+      "stack": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Material 3",
+        "MVVM",
+        "Coroutines",
+        "Gradle"
+      ],
+      "repo": "https://github.com/AlexDTT/elsewhere",
+      "link": "https://github.com/AlexDTT/elsewhere/releases/latest",
+      "linkLabel": "download",
+      "post": "elsewhere",
+      "cover": "/media/cv/elsewhere/cover.webp",
+      "galleries": [
+        {
+          "heading": "The app",
+          "columns": 3,
+          "ratio": "9 / 20",
+          "images": [
+            {
+              "src": "/media/cv/elsewhere/home.webp",
+              "alt": "Elsewhere home screen, with a large clock, six apps and a dock"
+            },
+            {
+              "src": "/media/cv/elsewhere/search.webp",
+              "alt": "Elsewhere search, with apps sorted into groups such as Travel, Photos and Tools"
+            },
+            {
+              "src": "/media/cv/elsewhere/wait.webp",
+              "alt": "Elsewhere pause before Chrome opens, with a countdown and an idea for something better to do"
+            }
+          ]
+        }
+      ],
+      "cv": {
+        "includeInShort": false,
+        "includeInTwoPage": true,
+        "shortPoints": [
+          "Open source home screen that adds a 10-second pause before distracting apps and hides them at night.",
+          "Planned it, made the design decisions and tested it on my phone. An AI assistant (Claude) wrote the code."
+        ],
+        "stack": [
+          "Kotlin",
+          "Jetpack Compose",
+          "MVVM"
+        ]
+      }
     }
   ],
   "experience": [
