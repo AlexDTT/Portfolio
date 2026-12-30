@@ -35,7 +35,8 @@ The app is still there. I just have to mean it.
 - **Night hours**, from 22:00 to 07:00 by default. Distracting apps and browsers disappear until morning.
 - **Scrolling time**, if you want it. The apps you choose only appear at a set time, such as one hour a day.
 - **"Are you sure?"** before you loosen a rule, with its own countdown.
-- **Search in groups**, one swipe up from the home screen.
+- **Search in groups**, one swipe up from the home screen. You can rename the groups and move apps between them.
+- **A short setup** that suggests which apps are distracting and sets aside the ones that surely help, such as banks and maps.
 
 It has no ads, no account and no internet permission, so it can't send anything anywhere.
 
@@ -43,7 +44,7 @@ It slows you down, but it doesn't lock you out. Opening an app from a notificati
 
 This is the idea in 50 seconds, with sound. The pause is sped up in the video. The real one takes ten seconds.
 
-![Video, 50 seconds: someone loses almost two hours to their phone at night, then uses Elsewhere, which makes them wait and choose before opening an app](elsewhere/elsewhere.mp4)
+![3D animated video, 50 seconds: someone loses almost two hours to their phone at night, then uses Elsewhere, which makes them wait and choose before opening an app](elsewhere/elsewhere.mp4)
 
 ## What went wrong
 
@@ -65,7 +66,7 @@ Now the first swipe takes you back to the top of the list. The next one closes s
 
 ## How AI was involved
 
-Claude Opus 5.6 wrote the code and the tests. It also suggested features, some of which I turned down. The idea, the planning and the decisions were mine. I tried the versions on my phone and sent back what felt wrong. We made the video in a similar way: I directed it, Claude drew and animated it with code.
+Claude Opus 5.6 wrote the code and the tests. It also suggested features, some of which I turned down. The idea, the planning and the decisions were mine. I tried the versions on my phone and sent back what felt wrong. We made the video in a similar way: I directed it and chose its style. Claude modelled and animated it, all with code.
 
 I would probably be able to build the app myself, but not even close to as fast. This way I could focus on the project itself instead of code problems. I think the app is better designed because of it.
 
@@ -73,13 +74,13 @@ What I'm most proud of is that the whole idea works the way I planned it, even t
 
 ## What I learned
 
-Tests are really important and user testing is even more. I only found the night hours problem because I was using the app myself.
+Tests are really important and user testing is even more. I only found the night hours problem because I was using the app myself. Later, feedback from a friend led to a better setup, one that leaves you with fewer apps to decide about.
 
 I also feel like I open social media way less, thanks to a simple timer. That's only my impression after less than one day, so I'll see if it lasts.
 
 ## What's next
 
-This is an early version and it has only been used on one phone, mine. Next I want to use it for longer, test it on other brands and Android versions and let you move apps between search groups. Google Play may come later.
+This is an early version and it has only been used on one phone, mine. Next I want to use it for longer, test it on other brands and Android versions and try it with a real screen reader. Google Play may come later.
 
 ## Try it
 
